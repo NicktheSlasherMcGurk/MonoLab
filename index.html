@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonoLab: Monomi • Laboratorio Visivo & Palestra</title>
+
+  <!-- Font Lexend e Plus Jakarta Sans ad alta leggibilità (ADHD / DSA / disortografia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Lexend', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Lexend', 'Plus Jakarta Sans', system-ui, sans-serif;
+      letter-spacing: 0.015em;
+      line-height: 1.65;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Resa matematica verticale delle frazioni */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    .frac-num {
+      padding: 0 0.3em 0.12em 0.3em;
+      border-bottom: 2px solid currentColor;
+      text-align: center;
+      min-width: 1.1em;
+    }
+
+    .frac-den {
+      padding: 0.14em 0.3em 0 0.3em;
+      text-align: center;
+      min-width: 1.1em;
+    }
+
+    .frac-sm { font-size: 0.85em; }
+    .frac-lg { font-size: 1.15em; }
+
+    /* Apici e pedici ben spaziati */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.52em; font-weight: 800; }
+    sub { bottom: -0.22em; font-weight: 700; }
+
+    /* Evidenziazione blocco attivo nelle espressioni */
+    .expr-focus {
+      background: rgba(250, 204, 21, 0.22);
+      border: 2px solid #facc15;
+      color: #fef08a;
+      border-radius: 0.85rem;
+      padding: 0.22rem 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+      animation: pulseFocus 2s infinite;
+    }
+
+    @keyframes pulseFocus {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.24s ease-out forwards;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500/30">
+
+  <!-- ==================== HEADER FISSO ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-cyan-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-600/25">
+            m²
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">MonoLab</h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 uppercase">1ª Liceo</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Monomi • Laboratorio Visivo & Palestra</p>
+          </div>
+        </div>
+
+        <!-- Contatori XP, Streak, Formulario, Audio, Tema -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-sm transition-transform">
+            <span>⭐</span>
+            <span id="xp-display">0</span>
+            <span class="text-[11px] opacity-80">XP</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-100 dark:bg-orange-500/15 border border-orange-300 dark:border-orange-500/30 text-orange-800 dark:text-orange-300 font-bold text-sm transition-transform">
+            <span>🔥</span>
+            <span id="streak-display">0</span>
+          </div>
+
+          <button onclick="toggleFormulario(true)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-600/25 transition cursor-pointer">
+            <span>📖</span>
+            <span class="hidden sm:inline">Formulario Rapido</span>
+            <span class="sm:hidden">Regole</span>
+          </button>
+
+          <button id="sound-toggle" onclick="toggleSound()" title="Attiva/Disattiva suoni" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer">
+            🔊
+          </button>
+
+          <button id="theme-toggle" onclick="toggleTheme()" title="Tema Chiaro/Scuro" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer">
+            ☀️
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra Progresso Globale -->
+      <div class="mt-3 flex items-center gap-3">
+        <div class="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="global-progress-text" class="text-xs font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">0 / 6 Missioni</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGAZIONE PRINCIPALE ==================== -->
+  <nav class="max-w-6xl mx-auto px-4 pt-5">
+    <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-200/75 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800">
+      <button id="tab-btn-teoria" onclick="switchMainTab('teoria')" class="py-3 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>🧪</span>
+        <span>Laboratorio Teoria</span>
+      </button>
+      <button id="tab-btn-palestra" onclick="switchMainTab('palestra')" class="py-3 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>🏋️</span>
+        <span>Palestra Esercizi</span>
+      </button>
+      <button id="tab-btn-report" onclick="switchMainTab('report')" class="py-3 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>📊</span>
+        <span>I miei progressi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CONTENUTO PRINCIPALE ==================== -->
+  <main class="max-w-6xl mx-auto px-4 py-6 pb-20">
+
+    <!-- SEZIONE 1: LABORATORIO TEORIA (6 Schede Visive) -->
+    <section id="view-teoria" class="space-y-5">
+      <div id="theory-pills" class="flex flex-wrap gap-2"></div>
+      <div id="theory-content" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xl shadow-slate-900/5"></div>
+    </section>
+
+    <!-- SEZIONE 2: PALESTRA ESERCIZI (6 Missioni) -->
+    <section id="view-palestra" class="hidden space-y-5">
+      <div id="mission-selector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      <div id="mission-workspace" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xl shadow-slate-900/5"></div>
+    </section>
+
+    <!-- SEZIONE 3: I MIEI PROGRESSI -->
+    <section id="view-report" class="hidden space-y-5">
+      <div id="report-content" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-xl shadow-slate-900/5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALE FORMULARIO RAPIDO ==================== -->
+  <div id="formulario-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex justify-end" onclick="if(event.target === this) toggleFormulario(false)">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 h-full overflow-y-auto p-6 shadow-2xl border-l border-slate-200 dark:border-slate-800 animate-pop">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h2 class="text-xl font-extrabold">Formulario Rapido Monomi</h2>
+        </div>
+        <button onclick="toggleFormulario(false)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-sm cursor-pointer">
+          ✕ Chiudi
+        </button>
+      </div>
+
+      <div class="space-y-3.5 mt-5 text-sm">
+        <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/25">
+          <h3 class="font-bold text-indigo-700 dark:text-indigo-300 mb-1">1. Definizione & Forma Normale</h3>
+          <p class="text-xs leading-relaxed">Prodotto di numeri e potenze di lettere con <strong>esponenti naturali (0, 1, 2, …)</strong>. Vietati esponenti negativi, lettere al denominatore o all'esponente, e somme non ridotte. In <strong>forma normale</strong> ha 1 solo coefficiente e ogni lettera compare 1 volta. I numeri sono monomi (es. 7 = 7a<sup>0</sup>); <strong>0</strong> è il monomio nullo.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-cyan-50/80 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/25">
+          <h3 class="font-bold text-cyan-800 dark:text-cyan-300 mb-1">2. Grado & Simili / Opposti / Uguali</h3>
+          <p class="text-xs leading-relaxed">In forma normale: <strong>grado rispetto a una lettera</strong> = suo esponente (0 se assente); <strong>grado complessivo</strong> = somma degli esponenti. Un numero ≠ 0 ha grado <strong>0</strong>; il monomio nullo <strong>0</strong> ha grado <strong>indefinito</strong>. <strong>Simili</strong> = stessa identica parte letterale (es. 3a<sup>2</sup>b e −5a<sup>2</sup>b, ma NON 3ab<sup>2</sup>).</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25">
+          <h3 class="font-bold text-emerald-800 dark:text-emerald-300 mb-1">3. Addizione, Sottrazione & Parentesi</h3>
+          <p class="text-xs leading-relaxed">Si sommano/sottraggono solo i coefficienti dei <strong>monomi simili</strong> (proprietà distributiva: ax<sup>2</sup> + bx<sup>2</sup> = (a+b)x<sup>2</sup>). Gli <strong>esponenti non cambiano mai</strong>. Un <strong>−</strong> davanti a parentesi cambia tutti i segni dentro. Somma di opposti = 0.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-violet-50/80 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/25">
+          <h3 class="font-bold text-violet-800 dark:text-violet-300 mb-1">4. Prodotto, Potenza & Divisione</h3>
+          <ul class="text-xs space-y-1 leading-relaxed">
+            <li>• <strong>Prodotto:</strong> moltiplica coefficienti e <strong>somma</strong> esponenti uguali (a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup>).</li>
+            <li>• <strong>Potenza:</strong> eleva coefficiente a n e <strong>moltiplica</strong> gli esponenti per n ((a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>). Base negativa: pari → +, dispari → −.</li>
+            <li>• <strong>Divisibilità:</strong> divisore ≠ 0 e ogni sua lettera compare nel dividendo con esponente <strong>≥</strong>.</li>
+            <li>• <strong>Quoziente:</strong> dividi coefficienti (× reciproco se frazioni) e <strong>sottrai</strong> esponenti.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25">
+          <h3 class="font-bold text-amber-800 dark:text-amber-300 mb-1">5. MCD e mcm tra Monomi</h3>
+          <p class="text-xs leading-relaxed">Coefficienti tutti interi → MCD/mcm dei valori assoluti (positivo); se <strong>almeno uno è frazionario</strong> → coefficiente <strong>1</strong>.<br>• <strong>MCD:</strong> lettere <strong>comuni</strong> con esponente <strong>minimo</strong>.<br>• <strong>mcm:</strong> <strong>tutte</strong> le lettere con esponente <strong>massimo</strong>.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25">
+          <h3 class="font-bold text-rose-800 dark:text-rose-300 mb-1">6. Metodo in 4 Passi per i Problemi</h3>
+          <p class="text-xs leading-relaxed mb-1.5"><strong>1.</strong> Scegli le lettere → <strong>2.</strong> Traduci relazioni e % → <strong>3.</strong> Imposta e calcola → <strong>4.</strong> Interpreta il risultato.</p>
+          <ul class="text-xs space-y-1 leading-relaxed">
+            <li>• <strong>Traduzioni:</strong> doppio 2a • metà (1/2)a • quadrato del doppio (2a)<sup>2</sup>=4a<sup>2</sup> ≠ doppio del quadrato 2a<sup>2</sup>.</li>
+            <li>• <strong>Percentuali:</strong> +p% → (1 + p/100)x • −p% → (1 − p/100)x.</li>
+            <li>• <strong>Aree & Pitagora:</strong> Area residua = A<sub>tot</sub> − A<sub>tolta</sub> • i<sup>2</sup> = c<sub>1</sub><sup>2</sup> + c<sub>2</sub><sup>2</sup>.</li>
+            <li>• <strong>Effetto scala (×k):</strong> lunghezze ×k, aree ×k<sup>2</sup>, volumi ×k<sup>3</sup>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT APPLICAZIONE ==================== -->
+  <script>
+    // ================================================================
+    // 1. AUDIO, TEMA & HELPER MATEMATICI
+    // ================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === 'ok' || type === 'err') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = type === 'ok' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(type === 'ok' ? 523.25 : 220, now);
+          osc.frequency.exponentialRampToValueAtTime(type === 'ok' ? 659.25 : 155, now + 0.14);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + i * 0.085);
+            g.gain.setValueAtTime(0.1, now + i * 0.085);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.24);
+            o.start(now + i * 0.085);
+            o.stop(now + i * 0.085 + 0.24);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-toggle').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleFormulario(open) {
+      document.getElementById('formulario-overlay').classList.toggle('hidden', !open);
+    }
+
+    function frac(num, den, sign = '', sizeClass = '') {
+      const s = sign ? `<span class="mr-0.5 font-extrabold">${sign}</span>` : '';
+      return `<span class="inline-flex items-center align-middle">${s}<span class="frac ${sizeClass}"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span></span>`;
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    }
+
+    // ================================================================
+    // 2. STATO GLOBALE
+    // ================================================================
+    const appState = {
+      mainTab: 'teoria',
+      theoryCard: 0,
+      xp: 0,
+      streak: 0,
+      bestStreak: 0,
+      currentMission: 0,
+      confirmReset: false,
+
+      theory: {
+        // Scheda 1
+        xrayIdx: 0,
+        normPreset: 0,
+        normStep: 0,
+        testExprIdx: 0,
+        // Scheda 2
+        anaCoeff: -3,
+        anaA: 2,
+        anaB: 1,
+        anaC: 3,
+        cmpIdx: 0,
+        // Scheda 3
+        tilePreset: 0,
+        tileCancelled: false,
+        groupPreset: 0,
+        groupPhase: 0,
+        // Scheda 4
+        opMode: 'prod',
+        powN: 3,
+        divPreset: 0,
+        // Scheda 5
+        mcdPreset: 0,
+        // Scheda 6 (Nuova)
+        probLab: 'A',
+        truckStep: 0,
+        pctBase: 10,
+        pctHeight: -10,
+        areaCase: 0,
+        scaleK: 2
+      },
+
+      missions: {
+        0: { name: 'Definizioni & Grado', icon: '🔎', total: 8, idx: 0, firstTry: 0, tried: false, answered: false, completed: false },
+        1: { name: 'Somme & Parentesi', icon: '➕', total: 7, idx: 0, firstTry: 0, tried: false, answered: false, completed: false },
+        2: { name: '×, Potenze & :', icon: '⚡', total: 8, idx: 0, firstTry: 0, tried: false, answered: false, completed: false },
+        3: { name: 'MCD & mcm', icon: '🧲', total: 7, idx: 0, firstTry: 0, tried: false, answered: false, completed: false },
+        4: { name: 'Espressioni Step', icon: '🧩', total: 6, idx: 0, stepIdx: 0, mistakes: 0, perfect: 0, completed: false },
+        5: { name: 'Problemi con Monomi', icon: '🧠', total: 7, idx: 0, stepIdx: 0, mistakes: 0, perfect: 0, completed: false }
+      }
+    };
+
+    function recordSuccess(xpGain) {
+      appState.xp += xpGain;
+      appState.streak++;
+      if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+      const xpEl = document.getElementById('xp-display');
+      const stEl = document.getElementById('streak-display');
+      xpEl.textContent = appState.xp;
+      stEl.textContent = appState.streak;
+      xpEl.parentElement.classList.add('scale-110');
+      stEl.parentElement.classList.add('scale-110');
+      setTimeout(() => {
+        xpEl.parentElement.classList.remove('scale-110');
+        stEl.parentElement.classList.remove('scale-110');
+      }, 180);
+    }
+
+    function recordMistake() {
+      appState.streak = 0;
+      document.getElementById('streak-display').textContent = '0';
+    }
+
+    function updateGlobalProgress() {
+      const done = Object.values(appState.missions).filter(m => m.completed).length;
+      const pct = Math.round((done / 6) * 100);
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+      document.getElementById('global-progress-text').textContent = `${done} / 6 Missioni`;
+    }
+
+    function switchMainTab(tab) {
+      appState.mainTab = tab;
+      ['teoria', 'palestra', 'report'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'py-3 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+          : 'py-3 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/70';
+      });
+      if (tab === 'teoria') renderTheorySection();
+      if (tab === 'palestra') { renderMissionSelector(); renderActiveMission(); }
+      if (tab === 'report') renderReport();
+    }
+
+    // ================================================================
+    // 3. SEZIONE 1: LABORATORIO TEORIA (6 SCHEDE VISIVE)
+    // ================================================================
+    const theoryMeta = [
+      { label: '1. Anatomia & Forma Normale', icon: '🔎' },
+      { label: '2. Grado & Simili', icon: '📊' },
+      { label: '3. Somme & Parentesi', icon: '➕' },
+      { label: '4. ×, Potenze & :', icon: '⚡' },
+      { label: '5. MCD & mcm', icon: '🧲' },
+      { label: '6. Problemi Letterali', icon: '🧠' }
+    ];
+
+    function switchTheoryCard(idx) {
+      appState.theoryCard = idx;
+      renderTheorySection();
+    }
+
+    function renderTheorySection() {
+      document.getElementById('theory-pills').innerHTML = theoryMeta.map((item, i) => `
+        <button onclick="switchTheoryCard(${i})" class="px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+          appState.theoryCard === i
+            ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/20'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+        }">
+          <span>${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      const c = document.getElementById('theory-content');
+      const idx = appState.theoryCard;
+      if (idx === 0) renderTheory1(c);
+      else if (idx === 1) renderTheory2(c);
+      else if (idx === 2) renderTheory3(c);
+      else if (idx === 3) renderTheory4(c);
+      else if (idx === 4) renderTheory5(c);
+      else if (idx === 5) renderTheory6(c);
+    }
+
+    // ---------- SCHEDA 1 ----------
+    const xrayCases = [
+      { label: `${frac(3,4,'−')}a<sup>3</sup>b<sup>2</sup>`, sign: '−', coeff: frac(3,4,'−'), lit: 'a<sup>3</sup>b<sup>2</sup>', exp: '3 (su a), 2 (su b)', note: 'Monomio completo in forma normale con coefficiente frazionario negativo.' },
+      { label: '−x<sup>4</sup>y', sign: '−', coeff: '−1 (sottinteso)', lit: 'x<sup>4</sup>y<sup>1</sup>', exp: '4 (su x), 1 (su y)', note: 'Quando il numero non si vede, il coefficiente è +1 o −1; y senza esponente vale y¹.' },
+      { label: '7', sign: '+', coeff: '+7', lit: 'nessuna (a<sup>0</sup>)', exp: '0', note: 'Ogni numero diverso da 0 è un monomio di grado 0.' },
+      { label: '0', sign: 'neutro', coeff: '0', lit: 'assorbita', exp: 'indefinito', note: 'Lo 0 è il monomio nullo: qualsiasi parte letterale moltiplicata per 0 dà 0.' }
+    ];
+
+    const normPresets = [
+      {
+        title: 'Esempio 1',
+        raw: `a · ${frac(1,2)} · b<sup>2</sup> · 3a<sup>3</sup>`,
+        steps: [
+          `Separo numeri (verde) e lettere (ciano): <span class="text-emerald-500 font-extrabold">${frac(1,2)} · 3</span> · <span class="text-cyan-400 font-extrabold">a · a<sup>3</sup></span> · <span class="text-amber-400 font-extrabold">b<sup>2</sup></span>`,
+          `Raggruppo per base: <span class="text-emerald-500 font-extrabold">(${frac(1,2)} · 3)</span> · <span class="text-cyan-400 font-extrabold">a<sup>1+3</sup></span> · <span class="text-amber-400 font-extrabold">b<sup>2</sup></span>`,
+          `Forma normale: <span class="text-2xl text-emerald-500 font-extrabold">${frac(3,2)}</span><span class="text-2xl text-cyan-400 font-extrabold">a<sup>4</sup>b<sup>2</sup></span>`
+        ]
+      },
+      {
+        title: 'Esempio 2',
+        raw: '−2x · 4y<sup>3</sup> · (−x<sup>2</sup>) · y',
+        steps: [
+          `Separo numeri e lettere: <span class="text-emerald-500 font-extrabold">(−2) · 4 · (−1)</span> · <span class="text-cyan-400 font-extrabold">x · x<sup>2</sup></span> · <span class="text-amber-400 font-extrabold">y<sup>3</sup> · y</span>`,
+          `Raggruppo per base: <span class="text-emerald-500 font-extrabold">(+8)</span> · <span class="text-cyan-400 font-extrabold">x<sup>1+2</sup></span> · <span class="text-amber-400 font-extrabold">y<sup>3+1</sup></span>`,
+          `Forma normale: <span class="text-2xl text-emerald-500 font-extrabold">8</span><span class="text-2xl text-cyan-400 font-extrabold">x<sup>3</sup>y<sup>4</sup></span>`
+        ]
+      },
+      {
+        title: 'Esempio 3',
+        raw: `${frac(3,5,'−')}ab<sup>2</sup> · 10a<sup>3</sup>b`,
+        steps: [
+          `Separo numeri e lettere: <span class="text-emerald-500 font-extrabold">(${frac(3,5,'−')}) · 10</span> · <span class="text-cyan-400 font-extrabold">a · a<sup>3</sup></span> · <span class="text-amber-400 font-extrabold">b<sup>2</sup> · b</span>`,
+          `Semplifico 10 con 5 e sommo esponenti: <span class="text-emerald-500 font-extrabold">−6</span> · <span class="text-cyan-400 font-extrabold">a<sup>1+3</sup></span> · <span class="text-amber-400 font-extrabold">b<sup>2+1</sup></span>`,
+          `Forma normale: <span class="text-2xl text-emerald-500 font-extrabold">−6</span><span class="text-2xl text-cyan-400 font-extrabold">a<sup>4</sup>b<sup>3</sup></span>`
+        ]
+      }
+    ];
+
+    const testExprs = [
+      { expr: '−4c<sup>5</sup>z', isMono: true, why: 'Solo moltiplicazioni tra numero (−4) e potenze con esponenti naturali (5 e 1).' },
+      { expr: '2a + 1', isMono: false, why: 'C\'è un\'addizione (+ 1) tra termini non simili: è un polinomio, non un monomio.' },
+      { expr: '−4c<sup>−5</sup>z', isMono: false, why: 'L\'esponente −5 è negativo, non appartiene a ℕ = {0, 1, 2, …}!' },
+      { expr: 'b<sup>3x</sup>', isMono: false, why: 'All\'esponente compare una lettera (3x), non un numero naturale.' },
+      { expr: frac('3a', 'b'), isMono: false, why: 'C\'è una lettera al denominatore (= 3ab⁻¹): divisione per una lettera vietata!' },
+      { expr: '0', isMono: true, why: 'È il monomio nullo! Tutti i numeri reali sono monomi.' }
+    ];
+
+    function setXray(i) { appState.theory.xrayIdx = i; playTone('ok'); renderTheorySection(); }
+    function setNormPreset(i) { appState.theory.normPreset = i; appState.theory.normStep = 0; playTone('ok'); renderTheorySection(); }
+    function setNormStep(s) { appState.theory.normStep = s; playTone('ok'); renderTheorySection(); }
+    function setTestExpr(i) { appState.theory.testExprIdx = i; playTone('ok'); renderTheorySection(); }
+
+    function renderTheory1(c) {
+      const xr = xrayCases[appState.theory.xrayIdx];
+      const np = normPresets[appState.theory.normPreset];
+      const ns = appState.theory.normStep;
+      const te = testExprs[appState.theory.testExprIdx];
+
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 1 di 6</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Definizione, Anatomia & Forma Normale</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Un <strong>monomio</strong> è un'espressione letterale in cui compaiono solo <strong>moltiplicazioni</strong> tra numeri e potenze di lettere con <strong>esponenti naturali</strong> (ℕ = {0, 1, 2, …}). In <strong>forma normale</strong> ha un solo coefficiente numerico e ogni lettera compare una sola volta.
+          </p>
+        </div>
+
+        <!-- Visivo 1: Radiografia -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base">🩻 Radiografia del Monomio</h3>
+            <div class="flex flex-wrap gap-2">
+              ${xrayCases.map((item, i) => `
+                <button onclick="setXray(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.xrayIdx === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center animate-pop">
+            <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30">
+              <div class="text-[11px] font-bold uppercase text-rose-600 dark:text-rose-400">Segno</div>
+              <div class="text-xl font-extrabold mt-1">${xr.sign}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30">
+              <div class="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Coefficiente</div>
+              <div class="text-lg font-extrabold mt-1">${xr.coeff}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-300 dark:border-cyan-500/30">
+              <div class="text-[11px] font-bold uppercase text-cyan-600 dark:text-cyan-400">Parte Letterale</div>
+              <div class="text-lg font-extrabold mt-1">${xr.lit}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30">
+              <div class="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">Esponenti</div>
+              <div class="text-sm font-extrabold mt-1.5">${xr.exp}</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 text-center">${xr.note}</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+          <!-- Visivo 2: Riduttore Step-by-Step -->
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">🔧 Riduttore a Forma Normale Step-by-Step</h3>
+            <div class="flex flex-wrap gap-2">
+              ${normPresets.map((item, i) => `
+                <button onclick="setNormPreset(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.normPreset === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.title}</button>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <div class="text-xs uppercase font-bold text-slate-400">Espressione di partenza</div>
+              <div class="text-lg font-extrabold">${np.raw}</div>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                ${['1. Separa', '2. Raggruppa', '3. Forma Normale'].map((lbl, idx) => `
+                  <button onclick="setNormStep(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${ns === idx ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${lbl}</button>
+                `).join('')}
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium animate-pop">
+                ${np.steps[ns]}
+              </div>
+            </div>
+          </div>
+
+          <!-- Visivo 3: Scanner Monomio o No -->
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">🧪 Scanner: È un Monomio o No?</h3>
+            <div class="flex flex-wrap gap-2">
+              ${testExprs.map((item, i) => `
+                <button onclick="setTestExpr(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.testExprIdx === i ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.expr}</button>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3 animate-pop">
+              <div class="text-2xl font-extrabold">${te.expr}</div>
+              <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold ${te.isMono ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300'}">
+                ${te.isMono ? '✅ È UN MONOMIO' : '❌ NON È UN MONOMIO'}
+              </span>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${te.why}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-xs sm:text-sm">
+          <strong class="text-amber-800 dark:text-amber-300">⚠️ Attenzione all'errore tipico:</strong>
+          Una frazione numerica davanti alle lettere come <strong>${frac(3,4)}a</strong> È un monomio; invece una lettera al denominatore come <strong>${frac(3,'a')}</strong> NON è un monomio!
+        </div>
+      `;
+    }
+
+    // ---------- SCHEDA 2 ----------
+    const cmpPairs = [
+      { a: '3a<sup>2</sup>b', b: '−5a<sup>2</sup>b', bricksA: ['a²','b'], bricksB: ['a²','b'], tag: 'SIMILI', color: 'cyan', note: 'Stessa impronta letterale (a²b), coefficienti diversi (3 e −5).' },
+      { a: '3a<sup>2</sup>b', b: '3ab<sup>2</sup>', bricksA: ['a²','b'], bricksB: ['a','b²'], tag: 'NON SIMILI', color: 'rose', note: 'Attenzione! Gli esponenti sono scambiati: a²b ≠ ab².' },
+      { a: '−4xy<sup>3</sup>', b: '+4xy<sup>3</sup>', bricksA: ['x','y³'], bricksB: ['x','y³'], tag: 'OPPOSTI', color: 'amber', note: 'Stessa parte letterale (xy³) e coefficienti opposti (−4 e +4).' },
+      { a: '2xy<sup>3</sup>', b: '(1+1)xy<sup>3</sup>', bricksA: ['x','y³'], bricksB: ['x','y³'], tag: 'UGUALI', color: 'emerald', note: 'Stessa parte letterale e stesso coefficiente (2 = 1+1).' }
+    ];
+
+    function setAna(field, val) { appState.theory[field] = Number(val); renderTheorySection(); }
+    function setCmp(i) { appState.theory.cmpIdx = i; playTone('ok'); renderTheorySection(); }
+
+    function renderTheory2(c) {
+      const t = appState.theory;
+      const isNull = t.anaCoeff === 0;
+      const coeffStr = t.anaCoeff === 1 ? '' : (t.anaCoeff === -1 ? '−' : (t.anaCoeff < 0 ? '−' + Math.abs(t.anaCoeff) : String(t.anaCoeff)));
+      const partA = t.anaA === 0 ? '' : (t.anaA === 1 ? 'a' : `a<sup>${t.anaA}</sup>`);
+      const partB = t.anaB === 0 ? '' : (t.anaB === 1 ? 'b' : `b<sup>${t.anaB}</sup>`);
+      const partC = t.anaC === 0 ? '' : (t.anaC === 1 ? 'c' : `c<sup>${t.anaC}</sup>`);
+      const litFull = `${partA}${partB}${partC}`;
+      const monoDisplay = isNull ? '0' : (litFull ? `${coeffStr}${litFull}` : String(t.anaCoeff));
+      const overallDeg = t.anaA + t.anaB + t.anaC;
+
+      const oppCoeff = -t.anaCoeff;
+      const oppStr = oppCoeff === 1 ? '' : (oppCoeff === -1 ? '−' : (oppCoeff < 0 ? '−' + Math.abs(oppCoeff) : String(oppCoeff)));
+      const oppDisplay = isNull ? '0' : (litFull ? `${oppStr}${litFull}` : String(oppCoeff));
+
+      // SVG Torre Impilata del Grado
+      const unitH = 14;
+      const baseY = 175;
+      const hA = t.anaA * unitH;
+      const hB = t.anaB * unitH;
+      const hC = t.anaC * unitH;
+      const yA = baseY - hA;
+      const yB = yA - hB;
+      const yC = yB - hC;
+
+      const cp = cmpPairs[t.cmpIdx];
+
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 2 di 6</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Grado di un Monomio & Simili / Opposti / Uguali</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            In forma normale, il <strong>grado rispetto a una lettera</strong> è il suo esponente (se la lettera non c'è, vale <strong>0</strong>). Il <strong>grado complessivo</strong> è la somma degli esponenti. Un numero ≠ 0 ha grado <strong>0</strong>; il monomio nullo <strong>0</strong> ha grado <strong>indefinito</strong>.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+          <!-- Visivo 1: Costruttore + Torre SVG -->
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">🎛️ Costruttore & Torre del Grado (SVG)</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+              <div>
+                <label class="block text-slate-500 mb-1">Coefficiente: <span class="text-indigo-500">${t.anaCoeff}</span> ${isNull ? '(Nullo!)' : ''}</label>
+                <input type="range" min="-6" max="6" value="${t.anaCoeff}" oninput="setAna('anaCoeff', this.value)" class="w-full accent-indigo-600 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1">Esponente di a: <span class="text-cyan-500">${t.anaA}</span></label>
+                <input type="range" min="0" max="4" value="${t.anaA}" oninput="setAna('anaA', this.value)" class="w-full accent-cyan-500 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1">Esponente di b: <span class="text-emerald-500">${t.anaB}</span></label>
+                <input type="range" min="0" max="4" value="${t.anaB}" oninput="setAna('anaB', this.value)" class="w-full accent-emerald-500 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1">Esponente di c: <span class="text-amber-500">${t.anaC}</span></label>
+                <input type="range" min="0" max="4" value="${t.anaC}" oninput="setAna('anaC', this.value)" class="w-full accent-amber-500 cursor-pointer">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-center space-y-2">
+                <div class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">${monoDisplay}</div>
+                <div class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${isNull ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300' : 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'}">
+                  ${isNull ? 'Grado INDEFINITO' : `Grado complessivo = ${overallDeg}`}
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">
+                  Opposto: <strong class="text-rose-500">${oppDisplay}</strong><br>
+                  Simile: <strong class="text-cyan-500">${isNull ? '0' : `5${litFull}`}</strong>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 180 190" class="w-full max-w-[180px] mx-auto">
+                <line x1="20" y1="175" x2="160" y2="175" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"/>
+                ${isNull ? `
+                  <text x="90" y="95" text-anchor="middle" fill="#f43f5e" font-size="13" font-weight="800">Monomio Nullo</text>
+                  <text x="90" y="114" text-anchor="middle" fill="#94a3b8" font-size="11">Nessun grado definito</text>
+                ` : overallDeg === 0 ? `
+                  <rect x="55" y="160" width="70" height="15" rx="4" fill="#6366f1"/>
+                  <text x="90" y="150" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="800">Grado 0 (Costante)</text>
+                ` : `
+                  ${hA > 0 ? `<rect x="55" y="${yA}" width="70" height="${hA}" rx="4" fill="#06b6d4"/><text x="90" y="${yA + hA/2 + 4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">a: ${t.anaA}</text>` : ''}
+                  ${hB > 0 ? `<rect x="55" y="${yB}" width="70" height="${hB}" rx="4" fill="#10b981"/><text x="90" y="${yB + hB/2 + 4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">b: ${t.anaB}</text>` : ''}
+                  ${hC > 0 ? `<rect x="55" y="${yC}" width="70" height="${hC}" rx="4" fill="#f59e0b"/><text x="90" y="${yC + hC/2 + 4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">c: ${t.anaC}</text>` : ''}
+                  <text x="90" y="${Math.max(14, yC - 8)}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">Tot = ${overallDeg}</text>
+                `}
+              </svg>
+            </div>
+          </div>
+
+          <!-- Visivo 2: Confrontatore Impronta Letterale -->
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-extrabold text-base">🧱 Confrontatore "Impronta Letterale"</h3>
+            <div class="flex flex-wrap gap-2">
+              ${cmpPairs.map((item, i) => `
+                <button onclick="setCmp(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${t.cmpIdx === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">Coppia ${i + 1}</button>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <div class="text-lg font-extrabold mb-2">${cp.a}</div>
+                  <div class="flex justify-center gap-1.5">
+                    ${cp.bricksA.map(b => `<span class="px-2.5 py-1 rounded-lg bg-cyan-100 dark:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 font-extrabold text-xs">${b}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <div class="text-lg font-extrabold mb-2">${cp.b}</div>
+                  <div class="flex justify-center gap-1.5">
+                    ${cp.bricksB.map(b => `<span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 font-extrabold text-xs">${b}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center space-y-1.5">
+                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-${cp.color}-100 dark:bg-${cp.color}-500/20 text-${cp.color}-800 dark:text-${cp.color}-300">
+                  ${cp.tag}
+                </span>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${cp.note}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- SCHEDA 3 ----------
+    const tilePresets = [
+      {
+        title: '3x² − x² + 2x + x',
+        posX2: 3, negX2: 1, posX: 2, negX: 0, extraPosX: 1,
+        res: '2x<sup>2</sup> + 3x',
+        note: 'Una coppia (+x² e −x²) si annulla! Restano 2 tessere x² e 3 barrette x (non si possono sommare tra loro).'
+      },
+      {
+        title: '2a² − 2a² + 3b',
+        posX2: 2, negX2: 2, posX: 3, negX: 0, extraPosX: 0,
+        res: '3b',
+        note: 'Due coppie opposte (+a² e −a²) si annullano completamente dando 0: resta solo 3b!'
+      }
+    ];
+
+    const groupPresets = [
+      {
+        title: 'Con parentesi (−)',
+        raw: '4a<sup>2</sup> − (3b + a<sup>2</sup>) + b',
+        phases: [
+          'Tolgo le parentesi cambiando i segni dopo il −: <strong>4a<sup>2</sup> − 3b − a<sup>2</sup> + b</strong>',
+          'Evidenzio famiglie simili: <span class="text-cyan-400 font-extrabold">4a<sup>2</sup> − a<sup>2</sup></span> <span class="text-amber-400 font-extrabold">− 3b + b</span>',
+          'Risultato: <span class="text-emerald-500 text-xl font-extrabold">3a<sup>2</sup> − 2b</span> <span class="text-xs text-amber-500">(polinomio, non monomio)</span>'
+        ]
+      },
+      {
+        title: 'Con frazioni',
+        raw: `${frac(1,2)}x<sup>2</sup>y − (${frac(3,4)}x<sup>2</sup>y − x<sup>2</sup>y)`,
+        phases: [
+          `Tolgo parentesi: <strong>${frac(1,2)}x<sup>2</sup>y − ${frac(3,4)}x<sup>2</sup>y + x<sup>2</sup>y</strong>`,
+          `Tutti simili (x²y)! mcm(2,4)=4: <strong>(${frac(2,4)} − ${frac(3,4)} + ${frac(4,4)})x<sup>2</sup>y</strong>`,
+          `Risultato: <span class="text-emerald-500 text-xl font-extrabold">${frac(3,4)}x<sup>2</sup>y</span> <span class="text-xs text-emerald-500">(monomio!)</span>`
+        ]
+      },
+      {
+        title: 'Opposti',
+        raw: '5x<sup>2</sup>z<sup>3</sup> + (−5x<sup>2</sup>z<sup>3</sup>)',
+        phases: [
+          'Tolgo parentesi (+ non cambia segno): <strong>5x<sup>2</sup>z<sup>3</sup> − 5x<sup>2</sup>z<sup>3</sup></strong>',
+          'Sommo i coefficienti opposti: <strong>(5 − 5)x<sup>2</sup>z<sup>3</sup></strong>',
+          'Risultato: <span class="text-emerald-500 text-xl font-extrabold">0</span> (monomio nullo)'
+        ]
+      },
+      {
+        title: 'Somma semplice',
+        raw: '9ax<sup>2</sup> − 2ax<sup>2</sup> + 6ax<sup>2</sup>',
+        phases: [
+          'Nessuna parentesi da togliere: <strong>9ax<sup>2</sup> − 2ax<sup>2</sup> + 6ax<sup>2</sup></strong>',
+          'Proprietà distributiva inversa: <strong>(9 − 2 + 6)ax<sup>2</sup></strong>',
+          'Risultato: <span class="text-emerald-500 text-xl font-extrabold">13ax<sup>2</sup></span> (gli esponenti non cambiano!)'
+        ]
+      }
+    ];
+
+    function setTilePreset(i) { appState.theory.tilePreset = i; appState.theory.tileCancelled = false; playTone('ok'); renderTheorySection(); }
+    function toggleTileCancel() { appState.theory.tileCancelled = !appState.theory.tileCancelled; playTone('ok'); renderTheorySection(); }
+    function setGroupPreset(i) { appState.theory.groupPreset = i; appState.theory.groupPhase = 0; playTone('ok'); renderTheorySection(); }
+    function setGroupPhase(p) { appState.theory.groupPhase = p; playTone('ok'); renderTheorySection(); }
+
+    function renderTheory3(c) {
+      const tp = tilePresets[appState.theory.tilePreset];
+      const cancelled = appState.theory.tileCancelled;
+      const gp = groupPresets[appState.theory.groupPreset];
+      const ph = appState.theory.groupPhase;
+      const lbl2 = appState.theory.tilePreset === 0 ? 'x²' : 'a²';
+      const lbl1 = appState.theory.tilePreset === 0 ? 'x' : 'b';
+      const pairs = Math.min(tp.posX2, tp.negX2);
+
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 3 di 6</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Addizione, Sottrazione & Parentesi</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Per la <strong>proprietà distributiva inversa</strong> (ax² + bx² = (a+b)x²), puoi sommare o sottrarre <strong>solo monomi simili</strong>. Gli esponenti <strong>non cambiano mai</strong>!
+          </p>
+        </div>
+
+        <!-- Visivo 1: Algebra Tiles SVG -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base">🧩 Tessere Algebriche (Algebra Tiles)</h3>
+            <div class="flex gap-2">
+              ${tilePresets.map((item, i) => `
+                <button onclick="setTilePreset(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.tilePreset === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.title}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+            <svg viewBox="0 0 520 110" class="w-full max-w-xl mx-auto">
+              <!-- Tessere positive x^2 -->
+              ${Array.from({length: tp.posX2}).map((_, i) => {
+                const isOff = cancelled && i < pairs;
+                return `<g opacity="${isOff ? 0.2 : 1}">
+                  <rect x="${15 + i*58}" y="25" width="48" height="48" rx="8" fill="#10b981"/>
+                  <text x="${39 + i*58}" y="54" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">+${lbl2}</text>
+                  ${isOff ? `<line x1="${15 + i*58}" y1="25" x2="${63 + i*58}" y2="73" stroke="#f43f5e" stroke-width="3"/>` : ''}
+                </g>`;
+              }).join('')}
+
+              <!-- Tessere negative x^2 -->
+              ${Array.from({length: tp.negX2}).map((_, i) => {
+                const isOff = cancelled && i < pairs;
+                const xPos = 200 + i*58;
+                return `<g opacity="${isOff ? 0.2 : 1}">
+                  <rect x="${xPos}" y="25" width="48" height="48" rx="8" fill="#f43f5e"/>
+                  <text x="${xPos + 24}" y="54" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">−${lbl2}</text>
+                  ${isOff ? `<line x1="${xPos}" y1="25" x2="${xPos + 48}" y2="73" stroke="#fff" stroke-width="3"/>` : ''}
+                </g>`;
+              }).join('')}
+
+              <!-- Barrette positive x / b -->
+              ${Array.from({length: tp.posX + tp.extraPosX}).map((_, i) => `
+                <g>
+                  <rect x="${340 + i*48}" y="25" width="34" height="48" rx="7" fill="#06b6d4"/>
+                  <text x="${357 + i*48}" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">+${lbl1}</text>
+                </g>
+              `).join('')}
+
+              <text x="260" y="100" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="11" font-weight="700">
+                ${cancelled ? `Coppie opposte annullate (+1 − 1 = 0) → Risultato visivo!` : `Clicca il pulsante sotto per annullare le coppie opposte`}
+              </text>
+            </svg>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="toggleTileCancel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                ${cancelled ? '↺ Ripristina Tessere' : '✨ Annulla Coppie Opposte (+1 − 1 = 0)'}
+              </button>
+              ${cancelled ? `<span class="text-lg font-extrabold text-emerald-500">= ${tp.res}</span>` : ''}
+            </div>
+            ${cancelled ? `<p class="text-xs text-slate-600 dark:text-slate-300 animate-pop">${tp.note}</p>` : ''}
+          </div>
+        </div>
+
+        <!-- Visivo 2: Riduttore in 3 Fasi -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base">🪜 Riduttore Guidato in 3 Fasi</h3>
+            <div class="flex flex-wrap gap-2">
+              ${groupPresets.map((item, i) => `
+                <button onclick="setGroupPreset(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.groupPreset === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.title}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+            <div class="text-lg sm:text-xl font-extrabold">${gp.raw}</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${['1. Togli parentesi', '2. Evidenzia simili', '3. Somma coefficienti'].map((lbl, idx) => `
+                <button onclick="setGroupPhase(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${ph === idx ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm animate-pop">
+              ${gp.phases[ph]}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- SCHEDA 4 ----------
+    const divPresets = [
+      {
+        title: 'Caso 1: Divisibile (frazioni)',
+        a: `${frac(4,3)}a<sup>5</sup>b<sup>4</sup>c<sup>2</sup>`,
+        b: `−2a<sup>2</sup>b<sup>3</sup>c<sup>2</sup>`,
+        ok: true,
+        bars: [
+          { l: 'a', num: 5, den: 2, ok: true },
+          { l: 'b', num: 4, den: 3, ok: true },
+          { l: 'c', num: 2, den: 2, ok: true }
+        ],
+        res: `${frac(2,3,'−')}a<sup>3</sup>b`,
+        reason: 'Tutte le lettere hanno esponente nel dividendo ≥ divisore (c²:c² = c⁰ = 1). Coefficiente: (4/3)·(−1/2) = −2/3.'
+      },
+      {
+        title: 'Caso 2: Esponente minore',
+        a: '6x<sup>3</sup>b<sup>5</sup>',
+        b: '2x<sup>2</sup>b<sup>7</sup>',
+        ok: false,
+        bars: [
+          { l: 'x', num: 3, den: 2, ok: true },
+          { l: 'b', num: 5, den: 7, ok: false }
+        ],
+        res: 'Non divisibile tra monomi',
+        reason: 'Per la lettera b si avrebbe 5 − 7 = −2 (esponente negativo, non ammesso nei monomi!).'
+      },
+      {
+        title: 'Caso 3: Lettera mancante',
+        a: `${frac(3,2,'−')}x<sup>3</sup>y<sup>5</sup>`,
+        b: `${frac(5,4)}xy<sup>2</sup>z`,
+        ok: false,
+        bars: [
+          { l: 'x', num: 3, den: 1, ok: true },
+          { l: 'y', num: 5, den: 2, ok: true },
+          { l: 'z', num: 0, den: 1, ok: false }
+        ],
+        res: 'Non divisibile tra monomi',
+        reason: 'La lettera z è presente nel divisore (esponente 1) ma manca nel dividendo (esponente 0 < 1).'
+      }
+    ];
+
+    function setOpMode(m) { appState.theory.opMode = m; playTone('ok'); renderTheorySection(); }
+    function setPowN(n) { appState.theory.powN = n; playTone('ok'); renderTheorySection(); }
+    function setDivPreset(i) { appState.theory.divPreset = i; playTone('ok'); renderTheorySection(); }
+
+    function renderTheory4(c) {
+      const m = appState.theory.opMode;
+      const n = appState.theory.powN;
+      const dp = divPresets[appState.theory.divPreset];
+      const powSign = n % 2 === 0 ? '+' : '−';
+      const powCoeff = Math.pow(2, n);
+
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 4 di 6</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Prodotto, Potenza & Divisibilità tra Monomi</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="setOpMode('prod')" class="px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${m === 'prod' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">✖️ Prodotto</button>
+          <button onclick="setOpMode('pow')" class="px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${m === 'pow' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">⏏️ Potenza</button>
+          <button onclick="setOpMode('div')" class="px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${m === 'div' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">➗ Divisibilità & Quoziente</button>
+        </div>
+
+        ${m === 'prod' ? `
+          <div class="grid md:grid-cols-2 gap-5 animate-pop">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="font-extrabold text-indigo-600 dark:text-indigo-400">Regola & Espansione Esponenti</div>
+              <p class="text-sm">Moltiplica i <strong>coefficienti</strong> (con la regola dei segni) e <strong>somma gli esponenti</strong> delle lettere uguali: <strong>a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></strong>.</p>
+              <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm font-bold">
+                a<sup>2</sup> · a<sup>3</sup> = <span class="text-cyan-500">(a · a)</span> · <span class="text-emerald-500">(a · a · a)</span> = <span class="text-indigo-500 text-base">a<sup>5</sup></span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm font-bold">
+                2a<sup>2</sup>z<sup>4</sup> · 5ay<sup>3</sup>z<sup>5</sup> = <span class="text-emerald-500">10a<sup>3</sup>y<sup>3</sup>z<sup>9</sup></span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+              <div class="font-extrabold text-cyan-600 dark:text-cyan-400 text-sm">Visivo: Area (2a) · (3b) = 6ab</div>
+              <svg viewBox="0 0 260 175" class="w-full max-w-[260px] mx-auto">
+                <text x="145" y="18" text-anchor="middle" fill="#06b6d4" font-size="12" font-weight="800">base = 2a (a + a)</text>
+                <text x="24" y="95" text-anchor="middle" fill="#10b981" font-size="12" font-weight="800" transform="rotate(-90 24 95)">altezza = 3b</text>
+                ${[0,1].map(col => [0,1,2].map(row => `
+                  <rect x="${55 + col*90}" y="${28 + row*44}" width="84" height="38" rx="6" fill="#6366f1" fill-opacity="0.85"/>
+                  <text x="${97 + col*90}" y="${51 + row*44}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">ab</text>
+                `).join('')).join('')}
+              </svg>
+              <div class="text-xs text-slate-500">2 colonne × 3 righe = <strong>6 mattoncini ab</strong></div>
+            </div>
+          </div>
+        ` : m === 'pow' ? `
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-cyan-600 dark:text-cyan-400">Clonazione dei Pacchetti: (−2a<sup>2</sup>b)<sup>${n}</sup></div>
+              <div class="flex gap-2">
+                ${[2,3,4].map(val => `
+                  <button onclick="setPowN(${val})" class="px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${n === val ? 'bg-cyan-600 text-white border-cyan-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">n = ${val}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              ${Array.from({length: n}).map((_, i) => `
+                <span class="px-3 py-2 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 border border-indigo-400 font-extrabold text-sm">(−2a<sup>2</sup>b)</span>
+                ${i < n - 1 ? '<span class="font-extrabold text-slate-400">·</span>' : ''}
+              `).join('')}
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3 text-center">
+              <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs font-bold text-slate-500">Semaforo del Segno (esponente ${n % 2 === 0 ? 'PARI' : 'DISPARI'})</div>
+                <div class="text-xl font-extrabold mt-1 ${n % 2 === 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                  ${n % 2 === 0 ? '🟢 + (Positivo)' : '🔴 − (Negativo)'}
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs font-bold text-slate-500">Risultato: (−2)<sup>${n}</sup> · a<sup>2·${n}</sup> · b<sup>1·${n}</sup></div>
+                <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">${powSign}${powCoeff}a<sup>${2*n}</sup>b<sup>${n}</sup></div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-violet-600 dark:text-violet-400">🚦 Semaforo Comparativo di Divisibilità</div>
+              <div class="flex flex-wrap gap-2">
+                ${divPresets.map((item, i) => `
+                  <button onclick="setDivPreset(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${appState.theory.divPreset === i ? 'bg-violet-600 text-white border-violet-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.title}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="text-center text-lg font-extrabold">(${dp.a}) : (${dp.b})</div>
+              <div class="grid sm:grid-cols-3 gap-3">
+                ${dp.bars.map(b => `
+                  <div class="p-3 rounded-xl border ${b.ok ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-400/60' : 'bg-rose-50/70 dark:bg-rose-500/10 border-rose-400/60'}">
+                    <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                      <span>Lettera ${b.l}</span>
+                      <span>${b.ok ? '✅ OK' : '❌ NO'} (${b.num} vs ${b.den})</span>
+                    </div>
+                    <div class="space-y-1.5 text-[10px] font-bold">
+                      <div class="flex items-center gap-2"><span class="w-8">Div.</span><div class="h-2.5 rounded-full bg-cyan-500" style="width:${Math.max(8, b.num*14)}%"></div><span>${b.num}</span></div>
+                      <div class="flex items-center gap-2"><span class="w-8">Dvs.</span><div class="h-2.5 rounded-full ${b.ok ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${Math.max(8, b.den*14)}%"></div><span>${b.den}</span></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="text-center space-y-1.5">
+                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold ${dp.ok ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300'}">
+                  ${dp.ok ? '✅ DIVISIBILE → ' + dp.res : '❌ ' + dp.res}
+                </span>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${dp.reason}</p>
+              </div>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // ---------- SCHEDA 5 ----------
+    const mcdPresets = [
+      {
+        title: 'Coppia Interi',
+        list: '12a<sup>3</sup>b<sup>2</sup>  ;  18a<sup>2</sup>b<sup>5</sup>c',
+        isInt: true,
+        common: ['a', 'b'],
+        onlyOuter: ['c'],
+        rows: [
+          { l: 'a', exps: [3, 2], min: 2, max: 3, inMcd: true },
+          { l: 'b', exps: [2, 5], min: 2, max: 5, inMcd: true },
+          { l: 'c', exps: [0, 1], min: 0, max: 1, inMcd: false }
+        ],
+        mcd: '6a<sup>2</sup>b<sup>2</sup>',
+        mcm: '36a<sup>3</sup>b<sup>5</sup>c',
+        coeffNote: 'Tutti interi → MCD(12,18)=6, mcm(12,18)=36.'
+      },
+      {
+        title: 'Terna Interi (con −)',
+        list: '24x<sup>4</sup>y<sup>3</sup>b  ;  −15xy<sup>6</sup>ab<sup>4</sup>  ;  30x<sup>2</sup>b<sup>5</sup>',
+        isInt: true,
+        common: ['x', 'b'],
+        onlyOuter: ['y', 'a'],
+        rows: [
+          { l: 'x', exps: [4, 1, 2], min: 1, max: 4, inMcd: true },
+          { l: 'b', exps: [1, 4, 5], min: 1, max: 5, inMcd: true },
+          { l: 'y', exps: [3, 6, 0], min: 0, max: 6, inMcd: false },
+          { l: 'a', exps: [0, 1, 0], min: 0, max: 1, inMcd: false }
+        ],
+        mcd: '3xb',
+        mcm: '120x<sup>4</sup>y<sup>6</sup>ab<sup>5</sup>',
+        coeffNote: 'Tutti interi → MCD(24,15,30)=3, mcm(24,15,30)=120 (sempre positivo!).'
+      },
+      {
+        title: 'Con Frazioni',
+        list: `${frac(3,2)}x<sup>4</sup>y<sup>2</sup>c  ;  x<sup>6</sup>y  ;  ${frac(2,5)}x<sup>3</sup>y<sup>3</sup>c<sup>4</sup>`,
+        isInt: false,
+        common: ['x', 'y'],
+        onlyOuter: ['c'],
+        rows: [
+          { l: 'x', exps: [4, 6, 3], min: 3, max: 6, inMcd: true },
+          { l: 'y', exps: [2, 1, 3], min: 1, max: 3, inMcd: true },
+          { l: 'c', exps: [1, 0, 4], min: 0, max: 4, inMcd: false }
+        ],
+        mcd: 'x<sup>3</sup>y',
+        mcm: 'x<sup>6</sup>y<sup>3</sup>c<sup>4</sup>',
+        coeffNote: 'Almeno un coefficiente è frazionario → coefficiente convenzionale = 1!'
+      }
+    ];
+
+    function setMcdPreset(i) { appState.theory.mcdPreset = i; playTone('ok'); renderTheorySection(); }
+
+    function renderTheory5(c) {
+      const mp = mcdPresets[appState.theory.mcdPreset];
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 5 di 6</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">MCD e mcm tra Monomi</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            <strong>MCD</strong>: lettere <em>comuni</em> con esponente <em>minimo</em>. <strong>mcm</strong>: <em>tutte</em> le lettere con esponente <em>massimo</em>. Se anche un solo coefficiente è frazionario, si usa <strong>1</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${mcdPresets.map((item, i) => `
+            <button onclick="setMcdPreset(${i})" class="px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${appState.theory.mcdPreset === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${item.title}</button>
+          `).join('')}
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-center mb-5">
+          <div class="text-lg font-extrabold">${mp.list}</div>
+          <div class="mt-2 inline-block px-3 py-1 rounded-full text-xs font-bold ${mp.isInt ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'}">
+            ${mp.coeffNote}
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5 mb-5">
+          <!-- Diagramma di Venn SVG -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-xs font-extrabold uppercase text-slate-500 mb-2">Diagramma di Venn delle Lettere</div>
+            <svg viewBox="0 0 300 150" class="w-full max-w-[300px] mx-auto">
+              <circle cx="110" cy="75" r="56" fill="#06b6d4" fill-opacity="0.18" stroke="#06b6d4" stroke-width="2.5"/>
+              <circle cx="190" cy="75" r="56" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="150" y="64" text-anchor="middle" fill="#06b6d4" font-size="11" font-weight="800">COMUNI (MCD)</text>
+              <text x="150" y="88" text-anchor="middle" fill="currentColor" font-size="18" font-weight="800">${mp.common.join(' , ')}</text>
+              <text x="218" y="64" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="800">SOLO mcm</text>
+              <text x="218" y="86" text-anchor="middle" fill="currentColor" font-size="16" font-weight="800">${mp.onlyOuter.join(' , ')}</text>
+            </svg>
+          </div>
+
+          <!-- Matrice Visiva Esponenti -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <div class="text-xs font-extrabold uppercase text-slate-500 mb-2">Matrice Esponenti (Min vs Max)</div>
+            <table class="w-full text-xs text-center border-collapse">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-1.5">Lettera</th>
+                  <th class="py-1.5">Esponenti</th>
+                  <th class="py-1.5 text-cyan-500">Min (MCD)</th>
+                  <th class="py-1.5 text-amber-500">Max (mcm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${mp.rows.map(r => `
+                  <tr class="border-b border-slate-200/60 dark:border-slate-800/60 font-bold">
+                    <td class="py-2 text-sm">${r.l}</td>
+                    <td class="py-2 text-slate-500">${r.exps.join(' • ')}</td>
+                    <td class="py-2"><span class="px-2 py-0.5 rounded-lg ${r.inMcd ? 'bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300' : 'text-slate-400'}">${r.inMcd ? r.min : '—'}</span></td>
+                    <td class="py-2"><span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">${r.max}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-center">
+          <div class="p-4 rounded-2xl bg-cyan-50/80 dark:bg-cyan-500/10 border border-cyan-300 dark:border-cyan-500/30">
+            <div class="text-xs font-extrabold text-cyan-700 dark:text-cyan-300">MCD Risultante</div>
+            <div class="text-2xl font-extrabold mt-1">${mp.mcd}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30">
+            <div class="text-xs font-extrabold text-amber-700 dark:text-amber-300">mcm Risultante</div>
+            <div class="text-2xl font-extrabold mt-1">${mp.mcm}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- SCHEDA 6 (COMPLETAMENTE RIFATTA: PROBLEMI CON CALCOLO LETTERALE) ----------
+    function setProbLab(l) { appState.theory.probLab = l; playTone('ok'); renderTheorySection(); }
+    function setTruckStep(s) { appState.theory.truckStep = s; playTone('ok'); renderTheorySection(); }
+    function setPct(field, val) { appState.theory[field] = Number(val); renderTheorySection(); }
+    function applyPctPreset(b, h) { appState.theory.pctBase = b; appState.theory.pctHeight = h; playTone('ok'); renderTheorySection(); }
+    function setAreaCase(i) { appState.theory.areaCase = i; playTone('ok'); renderTheorySection(); }
+    function setScaleK(k) { appState.theory.scaleK = Number(k); playTone('ok'); renderTheorySection(); }
+
+    function renderTheory6(c) {
+      const t = appState.theory;
+      const lab = t.probLab;
+
+      // Dati Lab A: Camion
+      const truckSteps = [
+        { lbl: '0. Partenza', sPct: 100, gPct: 100, sTxt: 'a', gTxt: 'b', desc: 'Il camion parte con a kg di sabbia e b kg di ghiaia.' },
+        { lbl: '1° Cantiere', sPct: 66.7, gPct: 75, sTxt: `${frac(2,3)}a`, gTxt: `${frac(3,4)}b`, desc: 'Scarica 1/3 di sabbia (resta 2/3 a) e 1/4 di ghiaia (resta 3/4 b).' },
+        { lbl: '2° Cantiere', sPct: 33.3, gPct: 50, sTxt: `${frac(1,3)}a`, gTxt: `${frac(1,2)}b`, desc: 'Scarica metà sabbia rimasta (1/2 · 2/3 a = 1/3 a) e 1/3 ghiaia rimasta (2/3 · 3/4 b = 1/2 b).' }
+      ];
+      const ts = truckSteps[t.truckStep];
+
+      // Dati Lab B: Rettangolo Dinamico %
+      const fB = 100 + t.pctBase;
+      const fH = 100 + t.pctHeight;
+      const areaNum = fB * fH;
+      const areaDen = 10000;
+      const g = gcd(areaNum, areaDen);
+      const simpN = areaNum / g;
+      const simpD = areaDen / g;
+      const diffPct = ((areaNum - 10000) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',');
+      const newW = 120 * (fB / 100);
+      const newH = 80 * (fH / 100);
+
+      // Dati Lab D: Cubo Scala
+      const k = t.scaleK;
+
+      c.innerHTML = `
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Scheda 6 di 6 • Approccio Generale</span>
+          <h2 class="text-2xl font-extrabold mt-0.5">Risolvere Problemi con i Monomi (Dal Testo al Calcolo Letterale)</h2>
+        </div>
+
+        <!-- Banner Metodo in 4 Passi -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+          ${[
+            { n: '1', t: 'Scegli le lettere', d: 'Assegna x, a, b alle grandezze base' },
+            { n: '2', t: 'Traduci relazioni', d: 'Trasforma frazioni e % in monomi' },
+            { n: '3', t: 'Imposta e calcola', d: 'Somma, moltiplica o dividi i monomi' },
+            { n: '4', t: 'Interpreta', d: 'Leggi il risultato (o sostituisci numeri)' }
+          ].map(s => `
+            <div class="p-3 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30">
+              <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Passo ${s.n} • ${s.t}</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${s.d}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 4 Sotto-Tab -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${[
+            { id: 'A', lbl: '🚛 Lab A: Traduzione & Frazioni' },
+            { id: 'B', lbl: '📊 Lab B: Variazioni % (SVG)' },
+            { id: 'C', lbl: '📐 Lab C: Aree & Pitagora (SVG)' },
+            { id: 'D', lbl: '🧊 Lab D: Scala k, k², k³' }
+          ].map(tab => `
+            <button onclick="setProbLab('${tab.id}')" class="px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${lab === tab.id ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${tab.lbl}</button>
+          `).join('')}
+        </div>
+
+        ${lab === 'A' ? `
+          <div class="grid lg:grid-cols-2 gap-5 animate-pop">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="font-extrabold text-base">📚 Dizionario Anti-Trappole</h3>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                  <span>Quadrato del doppio di a</span><strong class="text-emerald-500">(2a)<sup>2</sup> = 4a<sup>2</sup></strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                  <span>Doppio del quadrato di a</span><strong class="text-cyan-500">2a<sup>2</sup></strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                  <span>Sconto del 20% su p</span><strong class="text-amber-500">p − ${frac(20,100)}p = ${frac(4,5)}p</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                  <span>Aumento del 10% su x</span><strong class="text-indigo-500">x + ${frac(10,100)}x = ${frac(11,10)}x</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+              <h3 class="font-extrabold text-base">🚛 Simulatore Camion (Frazioni Successive)</h3>
+              <div class="flex flex-wrap gap-2">
+                ${truckSteps.map((s, i) => `
+                  <button onclick="setTruckStep(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${t.truckStep === i ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${s.lbl}</button>
+                `).join('')}
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                <div>
+                  <div class="text-xs font-bold text-amber-500 mb-1">Sabbia (a)</div>
+                  <svg viewBox="0 0 80 100" class="w-20 h-24 mx-auto">
+                    <rect x="10" y="5" width="60" height="90" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"/>
+                    <rect x="12" y="${95 - ts.sPct*0.88}" width="56" height="${ts.sPct*0.88}" rx="6" fill="#f59e0b" style="transition:all 0.4s"/>
+                  </svg>
+                  <div class="text-lg font-extrabold mt-1">${ts.sTxt}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-400 mb-1">Ghiaia (b)</div>
+                  <svg viewBox="0 0 80 100" class="w-20 h-24 mx-auto">
+                    <rect x="10" y="5" width="60" height="90" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2"/>
+                    <rect x="12" y="${95 - ts.gPct*0.88}" width="56" height="${ts.gPct*0.88}" rx="6" fill="#64748b" style="transition:all 0.4s"/>
+                  </svg>
+                  <div class="text-lg font-extrabold mt-1">${ts.gTxt}</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">${ts.desc}</p>
+            </div>
+          </div>
+        ` : lab === 'B' ? `
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="applyPctPreset(10, -10)" class="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold cursor-pointer">Preset: +10% e −10%</button>
+              <button onclick="applyPctPreset(-10, -5)" class="px-3 py-1.5 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-bold cursor-pointer">Tessuto lavato: −10% e −5%</button>
+              <button onclick="applyPctPreset(25, -20)" class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer">Area invariata: +25% e −20%</button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-5 items-center">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold mb-1">Variazione Base x: <span class="text-cyan-500">${t.pctBase >= 0 ? '+' : ''}${t.pctBase}%</span> (${frac(fB, 100)}x)</label>
+                  <input type="range" min="-30" max="30" step="5" value="${t.pctBase}" oninput="setPct('pctBase', this.value)" class="w-full accent-cyan-500 cursor-pointer">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Variazione Altezza y: <span class="text-emerald-500">${t.pctHeight >= 0 ? '+' : ''}${t.pctHeight}%</span> (${frac(fH, 100)}y)</label>
+                  <input type="range" min="-30" max="30" step="5" value="${t.pctHeight}" oninput="setPct('pctHeight', this.value)" class="w-full accent-emerald-500 cursor-pointer">
+                </div>
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                  <div class="text-xs text-slate-500 font-bold">Nuova Area</div>
+                  <div class="text-2xl font-extrabold text-indigo-500">${simpD === 1 ? '' : frac(simpN, simpD)}xy</div>
+                  <div class="text-xs font-extrabold ${areaNum === 10000 ? 'text-emerald-500' : areaNum > 10000 ? 'text-cyan-500' : 'text-rose-500'}">
+                    Variazione Area: ${areaNum === 10000 ? 'Invariata (0%)' : (areaNum > 10000 ? '+' : '') + diffPct + '%'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                <svg viewBox="0 0 220 150" class="w-full max-w-[240px] mx-auto">
+                  <!-- Nuovo rettangolo -->
+                  <rect x="30" y="25" width="${newW}" height="${newH}" rx="4" fill="#6366f1" fill-opacity="0.35" stroke="#6366f1" stroke-width="2.5"/>
+                  <!-- Rettangolo originale tratteggiato -->
+                  <rect x="30" y="25" width="120" height="80" rx="4" fill="none" stroke="currentColor" stroke-dasharray="5,4" stroke-width="2"/>
+                  <text x="90" y="18" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Originale: x · y</text>
+                  <text x="${30 + newW/2}" y="${25 + newH/2 + 4}" text-anchor="middle" fill="#6366f1" font-size="11" font-weight="800">Nuova Area</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        ` : lab === 'C' ? `
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+            <div class="flex flex-wrap gap-2">
+              ${['1. Stanza e Tappeto', '2. Quadrato 4 Angoli', '3. Pitagora Letterale'].map((lbl, i) => `
+                <button onclick="setAreaCase(${i})" class="px-3 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${t.areaCase === i ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 items-center p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              ${t.areaCase === 0 ? `
+                <svg viewBox="0 0 220 140" class="w-full max-w-[230px] mx-auto">
+                  <rect x="15" y="15" width="190" height="110" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                  <rect x="34" y="29" width="152" height="82" rx="4" fill="#06b6d4" fill-opacity="0.75" stroke="#0891b2" stroke-width="2"/>
+                  <text x="110" y="74" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Tappeto: 4/5 x · 3/4 y</text>
+                  <text x="110" y="12" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Stanza x × y</text>
+                </svg>
+                <div class="space-y-2 text-xs sm:text-sm">
+                  <p>Bordi liberi: <strong>1/10 x</strong> su due lati (resta <strong>4/5 x</strong>) e <strong>1/8 y</strong> su due lati (resta <strong>3/4 y</strong>).</p>
+                  <p class="font-bold text-cyan-500">Area tappeto = ${frac(4,5)}x · ${frac(3,4)}y = ${frac(3,5)}xy</p>
+                  <p class="font-bold text-emerald-500">Pavimento scoperto = xy − ${frac(3,5)}xy = ${frac(2,5)}xy</p>
+                </div>
+              ` : t.areaCase === 1 ? `
+                <svg viewBox="0 0 180 160" class="w-full max-w-[180px] mx-auto">
+                  <rect x="20" y="10" width="140" height="140" fill="none" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="2"/>
+                  <polygon points="55,10 125,10 160,45 160,115 125,150 55,150 20,115 20,45" fill="#10b981" fill-opacity="0.7" stroke="#059669" stroke-width="2"/>
+                  <text x="90" y="84" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">7/8 a²</text>
+                </svg>
+                <div class="space-y-2 text-xs sm:text-sm">
+                  <p>Quadrato di lato <strong>a</strong> (area <strong>a²</strong>). Togliamo 4 triangoli rettangoli isosceli di cateto <strong>1/4 a</strong>.</p>
+                  <p class="font-bold text-rose-500">4 triangoli = 4 · (${frac(1,2)} · ${frac(1,4)}a · ${frac(1,4)}a) = ${frac(1,8)}a<sup>2</sup></p>
+                  <p class="font-bold text-emerald-500">Area restante = a<sup>2</sup> − ${frac(1,8)}a<sup>2</sup> = ${frac(7,8)}a<sup>2</sup></p>
+                </div>
+              ` : `
+                <svg viewBox="0 0 200 150" class="w-full max-w-[200px] mx-auto">
+                  <polygon points="35,125 165,125 35,35" fill="#6366f1" fill-opacity="0.25" stroke="#6366f1" stroke-width="2.5"/>
+                  <rect x="35" y="113" width="12" height="12" fill="none" stroke="#6366f1" stroke-width="2"/>
+                  <text x="100" y="142" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">cateto = a</text>
+                  <text x="18" y="82" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800" transform="rotate(-90 18 82)">3/4 a</text>
+                  <text x="115" y="72" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="800">i² = 25/16 a²</text>
+                </svg>
+                <div class="space-y-2 text-xs sm:text-sm">
+                  <p>Con Pitagora: <strong>i² = a² + (3/4 a)² = a² + ${frac(9,16)}a² = ${frac(25,16)}a²</strong>.</p>
+                  <p class="font-bold text-indigo-500">Se a = 12 → i² = ${frac(25,16)} · 144 = 25 · 9 = 225!</p>
+                  <p class="text-xs text-slate-500">Analogamente, per un rettangolo a × 2a, il quadrato sulla diagonale è a² + (2a)² = 5a².</p>
+                </div>
+              `}
+            </div>
+          </div>
+        ` : `
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-base">🧊 Effetto Scala (k, k², k³) sul Cubo di spigolo a</h3>
+              <div class="flex gap-2">
+                ${[1,2,3].map(val => `
+                  <button onclick="setScaleK(${val})" class="px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${k === val ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">k = ${val} (${val === 1 ? 'a' : val+'a'})</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 items-center">
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+                <svg viewBox="0 0 180 150" class="w-44 h-36 mx-auto">
+                  ${(() => {
+                    const s = 26 * k;
+                    const x0 = 90 - s/2 - 12;
+                    const y0 = 135 - s;
+                    const dx = s * 0.42;
+                    const dy = s * 0.28;
+                    return `
+                      <polygon points="${x0},${y0} ${x0+dx},${y0-dy} ${x0+s+dx},${y0-dy} ${x0+s},${y0}" fill="#818cf8" stroke="#4f46e5" stroke-width="1.5"/>
+                      <polygon points="${x0+s},${y0} ${x0+s+dx},${y0-dy} ${x0+s+dx},${y0+s-dy} ${x0+s},${y0+s}" fill="#4f46e5" stroke="#3730a3" stroke-width="1.5"/>
+                      <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#6366f1" stroke="#3730a3" stroke-width="1.5"/>
+                      <text x="${x0+s/2}" y="${y0+s/2+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${k*k*k} cubetti</text>
+                    `;
+                  })()}
+                </svg>
+                <div class="text-xs font-bold text-slate-500">Un cubo di spigolo ${k === 1 ? 'a' : k+'a'} contiene <strong>${k*k*k}</strong> cubetti di volume a³!</div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-500 font-bold">Spigolo (×k)</div>
+                    <div class="text-lg font-extrabold text-cyan-500 mt-1">${k === 1 ? 'a' : k+'a'}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-500 font-bold">Sup. Tot (×k²)</div>
+                    <div class="text-lg font-extrabold text-emerald-500 mt-1">${6*k*k}a<sup>2</sup></div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-500 font-bold">Volume (×k³)</div>
+                    <div class="text-lg font-extrabold text-indigo-500 mt-1">${k*k*k === 1 ? '' : k*k*k}a<sup>3</sup></div>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-xs">
+                  <strong class="text-amber-800 dark:text-amber-300">🔁 Problema Inverso:</strong>
+                  Se l'area di un quadrato aumenta del <strong>+69%</strong> (A' = 1,69 l²), di quanto è aumentato il lato?
+                  Calcoliamo <strong>k = √1,69 = 1,3</strong> → il lato è aumentato del <strong>+30%</strong>!
+                </div>
+              </div>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // ================================================================
+    // 4. SEZIONE 2: PALESTRA ESERCIZI (6 MISSIONI)
+    // ================================================================
+    function selectMission(idx) {
+      appState.currentMission = idx;
+      renderMissionSelector();
+      renderActiveMission();
+    }
+
+    function renderMissionSelector() {
+      document.getElementById('mission-selector').innerHTML = Object.entries(appState.missions).map(([k, m]) => {
+        const idx = Number(k);
+        const active = appState.currentMission === idx;
+        return `
+          <button onclick="selectMission(${idx})" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer ${
+            active
+              ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/20'
+              : m.completed
+                ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400/60 text-emerald-900 dark:text-emerald-200'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">${m.icon}</span>
+              ${m.completed ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500 text-white">✓</span>' : `<span class="text-[11px] font-bold opacity-70">M${idx + 1}</span>`}
+            </div>
+            <div class="font-bold text-xs mt-1 leading-tight">${m.name}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveMission() {
+      const ws = document.getElementById('mission-workspace');
+      const m = appState.currentMission;
+      if (m < 4) renderChoiceMission(ws, m);
+      else if (m === 4) renderM5(ws);
+      else if (m === 5) renderM6(ws);
+    }
+
+    function showHintBox(html) {
+      const box = document.getElementById('mission-hint-box');
+      if (box) {
+        box.innerHTML = `<span class="font-bold">💡 Aiuto:</span> ${html}`;
+        box.classList.remove('hidden');
+      }
+    }
+
+    const choiceMissions = {
+      0: {
+        title: 'Missione 1 • Definizioni, Forma Normale & Grado',
+        items: [
+          { q: 'Quale tra queste espressioni è un monomio?', hint: 'Solo prodotti tra numeri e potenze di lettere con esponenti naturali (no lettere al denominatore).', opts: [{ h: '−4c<sup>5</sup>z', ok: true }, { h: frac('3a','b'), ok: false }, { h: '−4c<sup>−5</sup>z', ok: false }, { h: 'b<sup>3x</sup>', ok: false }], exp: '−4c⁵z è un monomio: ha solo prodotti e esponenti naturali.' },
+          { q: `Riduci a forma normale: a · ${frac(1,2)} · b<sup>2</sup> · 3a<sup>3</sup>`, hint: 'Moltiplica (1/2 · 3) e somma gli esponenti di a (1+3).', opts: [{ h: `${frac(3,2)}a<sup>4</sup>b<sup>2</sup>`, ok: true }, { h: `${frac(3,2)}a<sup>3</sup>b<sup>2</sup>`, ok: false }, { h: `3a<sup>4</sup>b<sup>2</sup>`, ok: false }], exp: '(1/2 · 3) = 3/2 e a¹·a³ = a⁴.' },
+          { q: `Qual è il grado complessivo di ${frac(2,7)}a<sup>3</sup>bc<sup>2</sup>?`, hint: 'Somma gli esponenti di tutte le lettere (b ha esponente 1).', opts: [{ h: '6', ok: true }, { h: '5', ok: false }, { h: '3', ok: false }], exp: '3 + 1 + 2 = 6.' },
+          { q: `Qual è il grado rispetto alla lettera <strong>x</strong> del monomio 5a<sup>3</sup>b<sup>2</sup>?`, hint: 'La lettera x non compare: equivale a x⁰.', opts: [{ h: '0', ok: true }, { h: '5', ok: false }, { h: '1', ok: false }], exp: 'Una lettera assente ha esponente 0, quindi grado 0.' },
+          { q: 'Qual è il grado del monomio nullo <strong>0</strong> rispetto a quello di <strong>7</strong>?', hint: 'I numeri ≠ 0 hanno grado 0; lo 0 è un caso speciale.', opts: [{ h: '0 ha grado indefinito; 7 ha grado 0', ok: true }, { h: 'Entrambi hanno grado 0', ok: false }, { h: '0 ha grado 0; 7 ha grado 1', ok: false }], exp: 'Ogni costante ≠ 0 ha grado 0, mentre il monomio nullo 0 ha grado indefinito.' },
+          { q: 'I monomi 3a<sup>2</sup>b e 3ab<sup>2</sup> sono simili?', hint: 'Confronta esattamente gli esponenti di a e di b.', opts: [{ h: 'No, hanno esponenti scambiati', ok: true }, { h: 'Sì, hanno le stesse lettere', ok: false }, { h: 'Sì, hanno lo stesso coefficiente', ok: false }], exp: 'Non sono simili: a²b ≠ ab².' },
+          { q: 'Come sono tra loro 9a<sup>2</sup>x<sup>3</sup> e −9a<sup>2</sup>x<sup>3</sup>?', hint: 'Stessa parte letterale e coefficienti opposti.', opts: [{ h: 'Opposti', ok: true }, { h: 'Uguali', ok: false }, { h: 'Non simili', ok: false }], exp: 'Sono simili con coefficienti opposti (+9 e −9).' },
+          { q: 'Come sono tra loro 2xy<sup>3</sup> e (1 + 1)xy<sup>3</sup>?', hint: '1 + 1 = 2.', opts: [{ h: 'Uguali', ok: true }, { h: 'Opposti', ok: false }, { h: 'Non simili', ok: false }], exp: 'Stessa parte letterale e stesso coefficiente (2).' }
+        ]
+      },
+      1: {
+        title: 'Missione 2 • Somme, Differenze & Parentesi',
+        items: [
+          { q: 'Semplifica: 9ax<sup>2</sup> − 2ax<sup>2</sup> + 6ax<sup>2</sup>', hint: 'Somma i coefficienti (9 − 2 + 6) e mantieni ax².', opts: [{ h: '13ax<sup>2</sup>', ok: true }, { h: '13a<sup>3</sup>x<sup>6</sup>', ok: false }, { h: '17ax<sup>2</sup>', ok: false }], exp: '(9 − 2 + 6)ax² = 13ax².' },
+          { q: `Calcola: ${frac(1,2)}xy + ${frac(1,3)}xy`, hint: 'mcm(2,3) = 6 → (3+2)/6.', opts: [{ h: `${frac(5,6)}xy`, ok: true }, { h: `${frac(2,5)}xy`, ok: false }, { h: `${frac(5,6)}x<sup>2</sup>y<sup>2</sup>`, ok: false }], exp: '(3/6 + 2/6)xy = 5/6 xy.' },
+          { q: 'Quanto fa 5x<sup>2</sup>z<sup>3</sup> + (−5x<sup>2</sup>z<sup>3</sup>)?', hint: 'Somma di due monomi opposti.', opts: [{ h: '0', ok: true }, { h: '10x<sup>2</sup>z<sup>3</sup>', ok: false }, { h: '−25x<sup>4</sup>z<sup>6</sup>', ok: false }], exp: 'La somma di due monomi opposti è sempre 0.' },
+          { q: 'Calcola: 12ab − (−4ab)', hint: 'Sottrarre −4ab equivale a sommare +4ab.', opts: [{ h: '16ab', ok: true }, { h: '8ab', ok: false }, { h: '−8ab', ok: false }], exp: '12ab + 4ab = 16ab.' },
+          { q: 'Riduci: 4a<sup>2</sup> − (3b + a<sup>2</sup>) + b', hint: 'Togli parentesi: 4a² − 3b − a² + b.', opts: [{ h: '3a<sup>2</sup> − 2b', ok: true }, { h: '2ab', ok: false }, { h: '5a<sup>2</sup> − 4b', ok: false }], exp: '3a² − 2b (non è un monomio, è un polinomio).' },
+          { q: 'Riduci: 5x − (2y − 3x) − y', hint: '5x − 2y + 3x − y.', opts: [{ h: '8x − 3y', ok: true }, { h: '2x − 3y', ok: false }, { h: '5xy', ok: false }], exp: '(5+3)x + (−2−1)y = 8x − 3y.' },
+          { q: 'Riduci: 3a − [2a − (a − 4b)]', hint: 'Prima la tonda: 3a − [2a − a + 4b] = 3a − [a + 4b].', opts: [{ h: '2a − 4b', ok: true }, { h: '2a + 4b', ok: false }, { h: '4a − 4b', ok: false }], exp: '3a − a − 4b = 2a − 4b.' }
+        ]
+      },
+      2: {
+        title: 'Missione 3 • Prodotti, Potenze & Divisioni',
+        items: [
+          { q: 'Calcola: 2a<sup>2</sup>z<sup>4</sup> · 5ay<sup>3</sup>z<sup>5</sup>', hint: '2·5 = 10; somma esponenti di a (2+1) e z (4+5).', opts: [{ h: '10a<sup>3</sup>y<sup>3</sup>z<sup>9</sup>', ok: true }, { h: '10a<sup>2</sup>y<sup>3</sup>z<sup>20</sup>', ok: false }, { h: '7a<sup>3</sup>y<sup>3</sup>z<sup>9</sup>', ok: false }], exp: '10a³y³z⁹.' },
+          { q: `Calcola: (${frac(2,3,'−')}a<sup>2</sup>b) · (${frac(9,4,'−')}ab<sup>3</sup>)`, hint: '(−2/3)·(−9/4) = +3/2; a²·a = a³; b·b³ = b⁴.', opts: [{ h: `${frac(3,2)}a<sup>3</sup>b<sup>4</sup>`, ok: true }, { h: `${frac(3,2,'−')}a<sup>3</sup>b<sup>4</sup>`, ok: false }, { h: `${frac(3,2)}a<sup>2</sup>b<sup>3</sup>`, ok: false }], exp: '+3/2 a³b⁴.' },
+          { q: 'Calcola: (−2x<sup>3</sup>)<sup>2</sup>', hint: 'Esponente pari → +4; 3·2 = 6.', opts: [{ h: '+4x<sup>6</sup>', ok: true }, { h: '−4x<sup>6</sup>', ok: false }, { h: '+4x<sup>5</sup>', ok: false }], exp: '(−2)² = +4 e (x³)² = x⁶.' },
+          { q: 'Calcola: (−2a<sup>2</sup>b)<sup>3</sup>', hint: 'Esponente dispari → −8; moltiplica gli esponenti per 3.', opts: [{ h: '−8a<sup>6</sup>b<sup>3</sup>', ok: true }, { h: '+8a<sup>6</sup>b<sup>3</sup>', ok: false }, { h: '−6a<sup>5</sup>b<sup>3</sup>', ok: false }], exp: '(−2)³ = −8, a⁶b³.' },
+          { q: `Esegui: (${frac(1,2,'−')}x<sup>3</sup>y<sup>5</sup>) : (${frac(1,4)}xy<sup>2</sup>)`, hint: '(−1/2)·4 = −2; sottrai gli esponenti.', opts: [{ h: '−2x<sup>2</sup>y<sup>3</sup>', ok: true }, { h: `${frac(1,8,'−')}x<sup>4</sup>y<sup>7</sup>`, ok: false }, { h: '−2x<sup>3</sup>y<sup>2</sup>', ok: false }], exp: '−2x²y³.' },
+          { q: `La divisione (${frac(3,2,'−')}x<sup>3</sup>y<sup>5</sup>) : (${frac(5,4)}xy<sup>2</sup>z) è possibile tra monomi?`, hint: 'Nel dividendo compare la lettera z?', opts: [{ h: 'No, manca la lettera z nel dividendo', ok: true }, { h: 'Sì, fa −6/5 x²y³z', ok: false }, { h: 'Sì, fa −15/8 x⁴y⁷z', ok: false }], exp: 'Non è divisibile tra monomi perché z ha esponente 0 < 1.' },
+          { q: 'Esegui: (12a<sup>4</sup>c<sup>2</sup>) : (−4ac<sup>2</sup>)', hint: '12:(−4) = −3; c²:c² = c⁰ = 1.', opts: [{ h: '−3a<sup>3</sup>', ok: true }, { h: '−3a<sup>3</sup>c', ok: false }, { h: '+3a<sup>4</sup>', ok: false }], exp: 'c² si semplifica completamente → −3a³.' },
+          { q: 'Calcola: [(x<sup>2</sup>)<sup>3</sup>]<sup>2</sup>', hint: 'Moltiplica gli esponenti: 2 · 3 · 2.', opts: [{ h: 'x<sup>12</sup>', ok: true }, { h: 'x<sup>7</sup>', ok: false }, { h: 'x<sup>8</sup>', ok: false }], exp: '2·3·2 = 12 → x¹².' }
+        ]
+      },
+      3: {
+        title: 'Missione 4 • MCD e mcm tra Monomi',
+        items: [
+          { q: 'Qual è l\'<strong>MCD</strong> di: 12a<sup>3</sup>b<sup>2</sup> e 18a<sup>2</sup>b<sup>5</sup>c?', hint: 'MCD(12,18)=6; lettere comuni con esponente minimo: a², b².', opts: [{ h: '6a<sup>2</sup>b<sup>2</sup>', ok: true }, { h: '36a<sup>3</sup>b<sup>5</sup>c', ok: false }, { h: '6a<sup>2</sup>b<sup>2</sup>c', ok: false }], exp: 'MCD = 6a²b².' },
+          { q: 'Qual è l\'<strong>mcm</strong> di: 6a<sup>2</sup>b e 9ab<sup>3</sup>c?', hint: 'mcm(6,9)=18; tutte le lettere con esponente massimo.', opts: [{ h: '18a<sup>2</sup>b<sup>3</sup>c', ok: true }, { h: '3ab', ok: false }, { h: '54a<sup>2</sup>b<sup>3</sup>c', ok: false }], exp: 'mcm = 18a²b³c.' },
+          { q: 'Qual è l\'<strong>MCD</strong> di: 24x<sup>4</sup>y<sup>3</sup>b, −15xy<sup>6</sup>ab<sup>4</sup>, 30x<sup>2</sup>b<sup>5</sup>?', hint: 'MCD(24,15,30)=3; comuni a tutti e tre: x¹ e b¹.', opts: [{ h: '3xb', ok: true }, { h: '3x<sup>4</sup>y<sup>6</sup>ab<sup>5</sup>', ok: false }, { h: '−3xb', ok: false }], exp: 'MCD = 3xb (sempre positivo!).' },
+          { q: 'Qual è l\'<strong>mcm</strong> di: 24x<sup>4</sup>y<sup>3</sup>b, −15xy<sup>6</sup>ab<sup>4</sup>, 30x<sup>2</sup>b<sup>5</sup>?', hint: 'mcm(24,15,30)=120; tutte le lettere con esponente massimo.', opts: [{ h: '120x<sup>4</sup>y<sup>6</sup>ab<sup>5</sup>', ok: true }, { h: '3xb', ok: false }, { h: '120x<sup>7</sup>y<sup>9</sup>ab<sup>10</sup>', ok: false }], exp: 'mcm = 120x⁴y⁶ab⁵.' },
+          { q: `Qual è l'<strong>MCD</strong> di: ${frac(3,2)}x<sup>4</sup>y<sup>2</sup>c, x<sup>6</sup>y, ${frac(2,5)}x<sup>3</sup>y<sup>3</sup>c<sup>4</sup>?`, hint: 'Coefficienti non tutti interi → coeff. = 1; comuni: x³ e y.', opts: [{ h: 'x<sup>3</sup>y', ok: true }, { h: `${frac(1,10)}x<sup>3</sup>y`, ok: false }, { h: 'x<sup>6</sup>y<sup>3</sup>c<sup>4</sup>', ok: false }], exp: 'MCD = x³y.' },
+          { q: `Qual è l'<strong>mcm</strong> di: ${frac(3,2)}x<sup>4</sup>y<sup>2</sup>c, x<sup>6</sup>y, ${frac(2,5)}x<sup>3</sup>y<sup>3</sup>c<sup>4</sup>?`, hint: 'Coefficiente 1; tutte le lettere con esponente massimo.', opts: [{ h: 'x<sup>6</sup>y<sup>3</sup>c<sup>4</sup>', ok: true }, { h: 'x<sup>3</sup>y', ok: false }, { h: '6x<sup>6</sup>y<sup>3</sup>c<sup>4</sup>', ok: false }], exp: 'mcm = x⁶y³c⁴.' },
+          { q: 'Quale monomio è un <strong>divisore comune</strong> di 8a<sup>3</sup>b e 12a<sup>2</sup>b<sup>4</sup>?', hint: 'Deve avere esponenti ≤ a quelli di entrambi i monomi.', opts: [{ h: '4a<sup>2</sup>b', ok: true }, { h: '24a<sup>3</sup>b<sup>4</sup>', ok: false }, { h: '4a<sup>3</sup>b', ok: false }], exp: '4a²b divide sia 8a³b sia 12a²b⁴.' }
+        ]
+      }
+    };
+
+    const m5Data = [
+      {
+        title: 'Espressione 1',
+        finalRes: '4x<sup>3</sup>',
+        steps: [
+          { expr: `[ <span class="expr-focus">(−2x<sup>3</sup>)<sup>2</sup></span> − (−2x)<sup>2</sup>(+3x<sup>4</sup>) ] : (−2x<sup>3</sup>)`, prompt: 'Calcola (−2x³)²:', hint: '(−2)² = +4 e (x³)² = x⁶.', opts: [{ h: '4x<sup>6</sup>', ok: true }, { h: '−4x<sup>6</sup>', ok: false }, { h: '4x<sup>5</sup>', ok: false }] },
+          { expr: `[ 4x<sup>6</sup> − <span class="expr-focus">(−2x)<sup>2</sup>(+3x<sup>4</sup>)</span> ] : (−2x<sup>3</sup>)`, prompt: 'Calcola (−2x)² · (+3x⁴):', hint: '(4x²)(3x⁴) = 12x⁶.', opts: [{ h: '12x<sup>6</sup>', ok: true }, { h: '−12x<sup>6</sup>', ok: false }, { h: '6x<sup>5</sup>', ok: false }] },
+          { expr: `[ <span class="expr-focus">4x<sup>6</sup> − 12x<sup>6</sup></span> ] : (−2x<sup>3</sup>)`, prompt: 'Sottrai i due monomi simili:', hint: '4 − 12 = −8.', opts: [{ h: '−8x<sup>6</sup>', ok: true }, { h: '8x<sup>6</sup>', ok: false }, { h: '−8x<sup>12</sup>', ok: false }] },
+          { expr: `<span class="expr-focus">(−8x<sup>6</sup>) : (−2x<sup>3</sup>)</span>`, prompt: 'Dividi per −2x³:', hint: '(−8):(−2) = +4 e x⁶:x³ = x³.', opts: [{ h: '4x<sup>3</sup>', ok: true }, { h: '−4x<sup>3</sup>', ok: false }, { h: '4x<sup>2</sup>', ok: false }] }
+        ]
+      },
+      {
+        title: 'Espressione 2 (a e b)',
+        finalRes: '7a<sup>4</sup>b<sup>5</sup>',
+        steps: [
+          { expr: `[ <span class="expr-focus">(${frac(1,2,'−')}a<sup>3</sup>b)<sup>3</sup> : (${frac(1,4)}a<sup>6</sup>b<sup>2</sup>)</span> + (−2ab)<sup>3</sup> : (−2b<sup>2</sup>) ] · [(−3ab)(−2b<sup>3</sup>) − (−2ab<sup>2</sup>)(−2b<sup>2</sup>)]`, prompt: 'Calcola (−1/8 a⁹b³) : (1/4 a⁶b²):', hint: '(−1/8)·4 = −1/2; a⁹:a⁶ = a³; b³:b² = b.', opts: [{ h: `${frac(1,2,'−')}a<sup>3</sup>b`, ok: true }, { h: `${frac(1,2)}a<sup>3</sup>b`, ok: false }, { h: `${frac(1,8,'−')}a<sup>15</sup>b<sup>5</sup>`, ok: false }] },
+          { expr: `[ ${frac(1,2,'−')}a<sup>3</sup>b + <span class="expr-focus">(−2ab)<sup>3</sup> : (−2b<sup>2</sup>)</span> ] · [(−3ab)(−2b<sup>3</sup>) − (−2ab<sup>2</sup>)(−2b<sup>2</sup>)]`, prompt: 'Calcola (−8a³b³) : (−2b²):', hint: '(−8):(−2) = +4; b³:b² = b.', opts: [{ h: '+4a<sup>3</sup>b', ok: true }, { h: '−4a<sup>3</sup>b', ok: false }, { h: '+4a<sup>3</sup>b<sup>5</sup>', ok: false }] },
+          { expr: `[ ${frac(1,2,'−')}a<sup>3</sup>b + 4a<sup>3</sup>b ] · <span class="expr-focus">[(−3ab)(−2b<sup>3</sup>) − (−2ab<sup>2</sup>)(−2b<sup>2</sup>)]</span>`, prompt: 'Svolgi 6ab⁴ − 4ab⁴:', hint: '6 − 4 = 2.', opts: [{ h: '2ab<sup>4</sup>', ok: true }, { h: '10ab<sup>4</sup>', ok: false }, { h: '2a<sup>2</sup>b<sup>8</sup>', ok: false }] },
+          { expr: `<span class="expr-focus">( ${frac(7,2)}a<sup>3</sup>b ) · ( 2ab<sup>4</sup> )</span>`, prompt: 'Moltiplica (7/2 a³b) · (2ab⁴):', hint: '(7/2)·2 = 7; a³·a = a⁴; b·b⁴ = b⁵.', opts: [{ h: '7a<sup>4</sup>b<sup>5</sup>', ok: true }, { h: '7a<sup>3</sup>b<sup>4</sup>', ok: false }, { h: `${frac(7,2)}a<sup>4</sup>b<sup>5</sup>`, ok: false }] }
+        ]
+      },
+      {
+        title: 'Espressione 3 (x e y)',
+        finalRes: `${frac(3,2)}x<sup>3</sup>y<sup>3</sup>`,
+        steps: [
+          { expr: `<span class="expr-focus">(${frac(1,6)}x<sup>5</sup>y<sup>4</sup>) : (${frac(1,3)}x<sup>2</sup>y)</span> + ${frac(1,4)}x<sup>3</sup>(−y)<sup>3</sup> + ${frac(5,2)}x<sup>4</sup>y<sup>3</sup> : (2x)`, prompt: 'Esegui la prima divisione:', hint: '(1/6)·3 = 1/2; x⁵:x² = x³; y⁴:y = y³.', opts: [{ h: `${frac(1,2)}x<sup>3</sup>y<sup>3</sup>`, ok: true }, { h: `${frac(1,18)}x<sup>7</sup>y<sup>5</sup>`, ok: false }, { h: `${frac(1,2)}x<sup>2</sup>y<sup>4</sup>`, ok: false }] },
+          { expr: `${frac(1,2)}x<sup>3</sup>y<sup>3</sup> + <span class="expr-focus">${frac(1,4)}x<sup>3</sup>(−y)<sup>3</sup></span> + ${frac(5,2)}x<sup>4</sup>y<sup>3</sup> : (2x)`, prompt: 'Calcola (1/4 x³)(−y³):', hint: 'Esponente dispari → segno meno.', opts: [{ h: `${frac(1,4,'−')}x<sup>3</sup>y<sup>3</sup>`, ok: true }, { h: `${frac(1,4)}x<sup>3</sup>y<sup>3</sup>`, ok: false }, { h: `${frac(1,4,'−')}x<sup>3</sup>y`, ok: false }] },
+          { expr: `${frac(1,2)}x<sup>3</sup>y<sup>3</sup> − ${frac(1,4)}x<sup>3</sup>y<sup>3</sup> + <span class="expr-focus">${frac(5,2)}x<sup>4</sup>y<sup>3</sup> : (2x)</span>`, prompt: 'Esegui (5/2 x⁴y³) : (2x):', hint: '(5/2)·(1/2) = 5/4; x⁴:x = x³.', opts: [{ h: `${frac(5,4)}x<sup>3</sup>y<sup>3</sup>`, ok: true }, { h: '5x<sup>4</sup>y<sup>3</sup>', ok: false }, { h: `${frac(5,4)}x<sup>5</sup>y<sup>3</sup>`, ok: false }] },
+          { expr: `<span class="expr-focus">${frac(1,2)}x<sup>3</sup>y<sup>3</sup> − ${frac(1,4)}x<sup>3</sup>y<sup>3</sup> + ${frac(5,4)}x<sup>3</sup>y<sup>3</sup></span>`, prompt: 'Somma i coefficienti (2/4 − 1/4 + 5/4):', hint: '6/4 = 3/2.', opts: [{ h: `${frac(3,2)}x<sup>3</sup>y<sup>3</sup>`, ok: true }, { h: `${frac(7,4)}x<sup>3</sup>y<sup>3</sup>`, ok: false }, { h: `${frac(3,2)}x<sup>9</sup>y<sup>9</sup>`, ok: false }] }
+        ]
+      },
+      {
+        title: 'Espressione 4 (Potenze & Opposti)',
+        finalRes: '9a<sup>2</sup>b<sup>2</sup>',
+        steps: [
+          { expr: `<span class="expr-focus">(3ab)<sup>2</sup></span> + 2a<sup>2</sup>b<sup>2</sup> − 2a<sup>2</sup>b<sup>2</sup>`, prompt: 'Calcola (3ab)²:', hint: '3² = 9, a²b².', opts: [{ h: '9a<sup>2</sup>b<sup>2</sup>', ok: true }, { h: '6a<sup>2</sup>b<sup>2</sup>', ok: false }, { h: '3a<sup>2</sup>b<sup>2</sup>', ok: false }] },
+          { expr: `9a<sup>2</sup>b<sup>2</sup> + <span class="expr-focus">2a<sup>2</sup>b<sup>2</sup> − 2a<sup>2</sup>b<sup>2</sup></span>`, prompt: 'Riduci +2a²b² − 2a²b²:', hint: 'Termini opposti → 0.', opts: [{ h: '0', ok: true }, { h: '4a<sup>2</sup>b<sup>2</sup>', ok: false }, { h: '2a<sup>4</sup>b<sup>4</sup>', ok: false }] },
+          { expr: `<span class="expr-focus">9a<sup>2</sup>b<sup>2</sup> + 0</span>`, prompt: 'Risultato finale:', hint: 'Resta 9a²b².', opts: [{ h: '9a<sup>2</sup>b<sup>2</sup>', ok: true }, { h: '0', ok: false }, { h: '18a<sup>2</sup>b<sup>2</sup>', ok: false }] }
+        ]
+      },
+      {
+        title: 'Espressione 5 (Quoziente)',
+        finalRes: '4x<sup>4</sup>',
+        steps: [
+          { expr: `<span class="expr-focus">(2x<sup>2</sup>)<sup>3</sup> : (2x<sup>2</sup>)</span>`, prompt: 'Dividi 8x⁶ per 2x²:', hint: '8:2 = 4 e x⁶:x² = x⁴.', opts: [{ h: '4x<sup>4</sup>', ok: true }, { h: '4x<sup>3</sup>', ok: false }, { h: '6x<sup>4</sup>', ok: false }] },
+          { expr: `<span class="expr-focus">4x<sup>4</sup> · 1</span>`, prompt: 'Moltiplica per 1:', hint: '1 è elemento neutro.', opts: [{ h: '4x<sup>4</sup>', ok: true }, { h: '1', ok: false }, { h: '8x<sup>4</sup>', ok: false }] }
+        ]
+      },
+      {
+        title: 'Espressione 6 (Sfida Frazioni)',
+        finalRes: '2x<sup>3</sup>y<sup>2</sup>',
+        steps: [
+          { expr: `[ <span class="expr-focus">(${frac(1,2,'−')}x<sup>2</sup>y)<sup>3</sup></span> · (−4xy<sup>2</sup>) ] : (${frac(1,2,'−')}x<sup>4</sup>y<sup>3</sup>) + 3x<sup>3</sup>y<sup>2</sup>`, prompt: 'Calcola (−1/2 x²y)³:', hint: 'Esponente dispari → −1/8; x²·³ = x⁶; y³.', opts: [{ h: `${frac(1,8,'−')}x<sup>6</sup>y<sup>3</sup>`, ok: true }, { h: `${frac(1,8)}x<sup>6</sup>y<sup>3</sup>`, ok: false }, { h: `${frac(1,6,'−')}x<sup>5</sup>y<sup>3</sup>`, ok: false }] },
+          { expr: `[ <span class="expr-focus">(${frac(1,8,'−')}x<sup>6</sup>y<sup>3</sup>) · (−4xy<sup>2</sup>)</span> ] : (${frac(1,2,'−')}x<sup>4</sup>y<sup>3</sup>) + 3x<sup>3</sup>y<sup>2</sup>`, prompt: 'Moltiplica (−1/8 x⁶y³) · (−4xy²):', hint: '(−1/8)·(−4) = +1/2; somma esponenti.', opts: [{ h: `${frac(1,2)}x<sup>7</sup>y<sup>5</sup>`, ok: true }, { h: `${frac(1,2,'−')}x<sup>7</sup>y<sup>5</sup>`, ok: false }, { h: `2x<sup>7</sup>y<sup>5</sup>`, ok: false }] },
+          { expr: `<span class="expr-focus">(${frac(1,2)}x<sup>7</sup>y<sup>5</sup>) : (${frac(1,2,'−')}x<sup>4</sup>y<sup>3</sup>)</span> + 3x<sup>3</sup>y<sup>2</sup>`, prompt: 'Dividi (+1/2 x⁷y⁵) per (−1/2 x⁴y³):', hint: '(+1/2):(−1/2) = −1; sottrai gli esponenti.', opts: [{ h: '−x<sup>3</sup>y<sup>2</sup>', ok: true }, { h: '+x<sup>3</sup>y<sup>2</sup>', ok: false }, { h: `${frac(1,4,'−')}x<sup>3</sup>y<sup>2</sup>`, ok: false }] },
+          { expr: `<span class="expr-focus">−x<sup>3</sup>y<sup>2</sup> + 3x<sup>3</sup>y<sup>2</sup></span>`, prompt: 'Somma i monomi simili:', hint: '−1 + 3 = +2.', opts: [{ h: '2x<sup>3</sup>y<sup>2</sup>', ok: true }, { h: '4x<sup>3</sup>y<sup>2</sup>', ok: false }, { h: '−2x<sup>3</sup>y<sup>2</sup>', ok: false }] }
+        ]
+      }
+    ];
+
+    const m6Data = [
+      {
+        title: 'Problema 1 • Biglietti del Concerto',
+        svg: `<svg viewBox="0 0 260 80" class="w-full max-w-[260px] mx-auto">
+          <rect x="10" y="15" width="110" height="50" rx="10" fill="#6366f1" fill-opacity="0.2" stroke="#6366f1" stroke-width="2"/>
+          <text x="65" y="38" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">3 Adulti</text>
+          <text x="65" y="54" text-anchor="middle" fill="#6366f1" font-size="12" font-weight="800">3 · x</text>
+          <rect x="140" y="15" width="110" height="50" rx="10" fill="#06b6d4" fill-opacity="0.2" stroke="#06b6d4" stroke-width="2"/>
+          <text x="195" y="38" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">4 Ragazzi</text>
+          <text x="195" y="54" text-anchor="middle" fill="#06b6d4" font-size="12" font-weight="800">4 · (1/2 x)</text>
+        </svg>`,
+        text: 'Il biglietto di un concerto costa <strong>x €</strong> per gli adulti e la <strong>metà</strong> per i ragazzi. Quanto spendono in totale <strong>3 adulti e 4 ragazzi</strong>?',
+        steps: [
+          { prompt: 'Step 1: Quanto costano i 4 biglietti dei ragazzi?', hint: '4 · (1/2 x).', opts: [{ h: '2x', ok: true }, { h: '4x', ok: false }, { h: `${frac(1,2)}x`, ok: false }] },
+          { prompt: 'Step 2: Qual è il monomio che esprime la spesa totale?', hint: '3x + 2x.', opts: [{ h: '5x', ok: true }, { h: '7x', ok: false }, { h: '6x<sup>2</sup>', ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 2 • Il Carico del Camion',
+        svg: `<svg viewBox="0 0 240 85" class="w-full max-w-[240px] mx-auto">
+          <rect x="20" y="15" width="80" height="55" rx="8" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2"/>
+          <text x="60" y="39" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Sabbia: a</text>
+          <text x="60" y="56" text-anchor="middle" fill="currentColor" font-size="10">−1/3 poi −1/2</text>
+          <rect x="140" y="15" width="80" height="55" rx="8" fill="#64748b" fill-opacity="0.25" stroke="#64748b" stroke-width="2"/>
+          <text x="180" y="39" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">Ghiaia: b</text>
+          <text x="180" y="56" text-anchor="middle" fill="currentColor" font-size="10">−1/4 poi −1/3</text>
+        </svg>`,
+        text: 'Un camion trasporta <strong>a kg</strong> di sabbia e <strong>b kg</strong> di ghiaia. Al 1° cantiere scarica <strong>1/3</strong> della sabbia e <strong>1/4</strong> della ghiaia. Al 2° cantiere scarica <strong>metà</strong> della sabbia rimasta e <strong>1/3</strong> della ghiaia rimasta.',
+        steps: [
+          { prompt: 'Step 1: Quanta sabbia resta sul camion dopo il 1° cantiere?', hint: 'a − (1/3)a.', opts: [{ h: `${frac(2,3)}a`, ok: true }, { h: `${frac(1,3)}a`, ok: false }, { h: `${frac(4,3)}a`, ok: false }] },
+          { prompt: 'Step 2: Quanta sabbia resta alla fine (dopo il 2° cantiere)?', hint: 'Metà di 2/3 a → (1/2)·(2/3 a).', opts: [{ h: `${frac(1,3)}a`, ok: true }, { h: `${frac(1,6)}a`, ok: false }, { h: `${frac(1,2)}a`, ok: false }] },
+          { prompt: 'Step 3: Quanta ghiaia resta alla fine?', hint: 'Dopo 1° cantiere resta 3/4 b; togli 1/3 di 3/4 b → resta 2/3 · 3/4 b.', opts: [{ h: `${frac(1,2)}b`, ok: true }, { h: `${frac(1,4)}b`, ok: false }, { h: `${frac(5,12)}b`, ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 3 • Rettangolo +10% e −10%',
+        svg: `<svg viewBox="0 0 220 110" class="w-full max-w-[220px] mx-auto">
+          <rect x="35" y="20" width="132" height="63" rx="4" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2"/>
+          <rect x="35" y="20" width="120" height="70" rx="4" fill="none" stroke="currentColor" stroke-dasharray="4,3" stroke-width="2"/>
+          <text x="100" y="14" text-anchor="middle" fill="#06b6d4" font-size="11" font-weight="800">base: +10%</text>
+          <text x="192" y="58" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="800">h: −10%</text>
+        </svg>`,
+        text: 'In un rettangolo di base <strong>x</strong> e altezza <strong>y</strong>, la base aumenta del <strong>10%</strong> e l\'altezza diminuisce del <strong>10%</strong>. Come varia l\'area?',
+        steps: [
+          { prompt: 'Step 1: Quali sono le nuove dimensioni del rettangolo?', hint: '+10% → 110/100 = 11/10; −10% → 90/100 = 9/10.', opts: [{ h: `${frac(11,10)}x  e  ${frac(9,10)}y`, ok: true }, { h: `${frac(1,10)}x  e  ${frac(1,10)}y`, ok: false }, { h: `${frac(11,10)}x  e  ${frac(10,9)}y`, ok: false }] },
+          { prompt: 'Step 2: Qual è la nuova area?', hint: '(11/10 x) · (9/10 y).', opts: [{ h: `${frac(99,100)}xy`, ok: true }, { h: 'xy', ok: false }, { h: `${frac(20,100)}xy`, ok: false }] },
+          { prompt: 'Step 3: Come è variata l\'area in percentuale?', hint: '99/100 = 99% rispetto al 100% iniziale.', opts: [{ h: 'Diminuita dell\'1%', ok: true }, { h: 'Rimasta invariata', ok: false }, { h: 'Aumentata dell\'1%', ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 4 • Stanza e Tappeto',
+        svg: `<svg viewBox="0 0 220 110" class="w-full max-w-[220px] mx-auto">
+          <rect x="20" y="12" width="180" height="86" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+          <rect x="38" y="23" width="144" height="64" rx="4" fill="#06b6d4" fill-opacity="0.7" stroke="#0891b2" stroke-width="2"/>
+          <text x="110" y="59" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Tappeto</text>
+        </svg>`,
+        text: 'Una stanza rettangolare misura <strong>x</strong> per <strong>y</strong>. Un tappeto lascia libero un bordo di <strong>1/10 x</strong> lungo ciascuno dei due lati y e un bordo di <strong>1/8 y</strong> lungo ciascuno dei due lati x.',
+        steps: [
+          { prompt: 'Step 1: Quali sono le dimensioni del tappeto?', hint: 'x − 2(1/10 x) = 4/5 x; y − 2(1/8 y) = 3/4 y.', opts: [{ h: `${frac(4,5)}x  e  ${frac(3,4)}y`, ok: true }, { h: `${frac(9,10)}x  e  ${frac(7,8)}y`, ok: false }, { h: `${frac(1,5)}x  e  ${frac(1,4)}y`, ok: false }] },
+          { prompt: 'Step 2: Qual è l\'area del tappeto?', hint: '(4/5 x) · (3/4 y).', opts: [{ h: `${frac(3,5)}xy`, ok: true }, { h: `${frac(7,9)}xy`, ok: false }, { h: `${frac(2,5)}xy`, ok: false }] },
+          { prompt: 'Step 3: Qual è l\'area del pavimento NON coperto?', hint: 'xy − 3/5 xy.', opts: [{ h: `${frac(2,5)}xy`, ok: true }, { h: `${frac(3,5)}xy`, ok: false }, { h: `${frac(1,5)}xy`, ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 5 • Quadrato Ritagliato',
+        svg: `<svg viewBox="0 0 150 120" class="w-full max-w-[150px] mx-auto">
+          <rect x="25" y="10" width="100" height="100" fill="none" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="2"/>
+          <polygon points="50,10 100,10 125,35 125,85 100,110 50,110 25,85 25,35" fill="#10b981" fill-opacity="0.7" stroke="#059669" stroke-width="2"/>
+          <text x="75" y="64" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">Lato a</text>
+        </svg>`,
+        text: 'Da un quadrato di lato <strong>a</strong> vengono ritagliati ai 4 vertici quattro triangoli rettangoli isosceli di cateto <strong>1/4 a</strong>.',
+        steps: [
+          { prompt: 'Step 1: Qual è l\'area complessiva dei 4 triangoli ritagliati?', hint: '4 · [1/2 · (1/4 a) · (1/4 a)].', opts: [{ h: `${frac(1,8)}a<sup>2</sup>`, ok: true }, { h: `${frac(1,4)}a<sup>2</sup>`, ok: false }, { h: `${frac(1,16)}a<sup>2</sup>`, ok: false }] },
+          { prompt: 'Step 2: Qual è l\'area della figura restante?', hint: 'a² − 1/8 a².', opts: [{ h: `${frac(7,8)}a<sup>2</sup>`, ok: true }, { h: `${frac(3,4)}a<sup>2</sup>`, ok: false }, { h: `${frac(15,16)}a<sup>2</sup>`, ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 6 • Pitagora Letterale',
+        svg: `<svg viewBox="0 0 180 115" class="w-full max-w-[180px] mx-auto">
+          <polygon points="35,95 145,95 35,20" fill="#6366f1" fill-opacity="0.25" stroke="#6366f1" stroke-width="2.5"/>
+          <text x="90" y="110" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">a</text>
+          <text x="18" y="62" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">3/4 a</text>
+        </svg>`,
+        text: 'Un triangolo rettangolo ha i cateti lunghi <strong>a</strong> e <strong>3/4 a</strong>.',
+        steps: [
+          { prompt: 'Step 1: Qual è l\'area del quadrato costruito sull\'ipotenusa?', hint: 'a² + (3/4 a)² = a² + 9/16 a².', opts: [{ h: `${frac(25,16)}a<sup>2</sup>`, ok: true }, { h: `${frac(7,4)}a<sup>2</sup>`, ok: false }, { h: `${frac(13,16)}a<sup>2</sup>`, ok: false }] },
+          { prompt: 'Step 2: Quanto vale numericamente quest\'area per a = 12?', hint: '(25/16) · 144 = 25 · 9.', opts: [{ h: '225', ok: true }, { h: '180', ok: false }, { h: '144', ok: false }] }
+        ]
+      },
+      {
+        title: 'Problema 7 • Parallelepipedo & Effetto Scala',
+        svg: `<svg viewBox="0 0 180 110" class="w-full max-w-[180px] mx-auto">
+          <polygon points="40,40 70,22 145,22 115,40" fill="#818cf8" stroke="#4f46e5" stroke-width="1.5"/>
+          <polygon points="115,40 145,22 145,72 115,90" fill="#4f46e5" stroke="#3730a3" stroke-width="1.5"/>
+          <rect x="40" y="40" width="75" height="50" fill="#6366f1" stroke="#3730a3" stroke-width="1.5"/>
+          <text x="77" y="104" text-anchor="middle" fill="currentColor" font-size="10" font-weight="800">base 2a × 3a</text>
+        </svg>`,
+        text: 'Un parallelepipedo ha le dimensioni di base lunghe <strong>2a</strong> e <strong>3a</strong>, e l\'altezza pari ai <strong>2/5</strong> della somma delle dimensioni di base.',
+        steps: [
+          { prompt: 'Step 1: Quanto misura l\'altezza h?', hint: '(2/5) · (2a + 3a) = (2/5) · 5a.', opts: [{ h: '2a', ok: true }, { h: '5a', ok: false }, { h: `${frac(6,5)}a`, ok: false }] },
+          { prompt: 'Step 2: Quanto valgono Superficie Totale e Volume?', hint: 'S = 2(6a² + 4a² + 6a²) = 32a²; V = 2a·3a·2a = 12a³.', opts: [{ h: 'S = 32a<sup>2</sup>  e  V = 12a<sup>3</sup>', ok: true }, { h: 'S = 16a<sup>2</sup>  e  V = 12a<sup>3</sup>', ok: false }, { h: 'S = 32a<sup>2</sup>  e  V = 7a<sup>3</sup>', ok: false }] },
+          { prompt: 'Step 3: Raddoppiando a (k = 2), come cambiano Superficie Totale e Volume?', hint: 'Aree × k², Volumi × k³.', opts: [{ h: 'Superficie × 4, Volume × 8', ok: true }, { h: 'Superficie × 2, Volume × 4', ok: false }, { h: 'Superficie × 4, Volume × 6', ok: false }] }
+        ]
+      }
+    ];
+
+    function shuffleMissionOptions(mIdx = null) {
+      const targets = mIdx === null ? [0, 1, 2, 3, 4, 5] : [mIdx];
+      targets.forEach(idx => {
+        if (idx < 4 && choiceMissions[idx]) {
+          choiceMissions[idx].items.forEach(item => { item.opts = shuffleArray(item.opts); });
+        } else if (idx === 4) {
+          m5Data.forEach(ex => ex.steps.forEach(s => { s.opts = shuffleArray(s.opts); }));
+        } else if (idx === 5) {
+          m6Data.forEach(p => p.steps.forEach(s => { s.opts = shuffleArray(s.opts); }));
+        }
+      });
+    }
+
+    function renderChoiceMission(ws, mKey) {
+      const mData = choiceMissions[mKey];
+      const st = appState.missions[mKey];
+      if (st.completed) {
+        ws.innerHTML = missionDoneHTML(mKey, `Hai completato ${mData.title}!`, `${st.firstTry} / ${mData.items.length} al primo colpo`);
+        return;
+      }
+      const item = mData.items[st.idx];
+      ws.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+            ${mData.title} • ${st.idx + 1}/${mData.items.length}
+          </span>
+          <button onclick="showHintBox('${item.hint.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+        </div>
+
+        <h3 class="text-lg sm:text-xl font-bold mb-4">${item.q}</h3>
+        <div id="mission-hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-sm text-amber-900 dark:text-amber-200"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          ${item.opts.map((o, i) => `
+            <button onclick="answerChoiceMission(${mKey}, ${i})" ${st.answered ? 'disabled' : ''} class="py-4 px-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 font-bold text-base sm:text-lg transition active:scale-95 cursor-pointer disabled:opacity-45 flex items-center justify-center text-center">
+              ${o.h}
+            </button>
+          `).join('')}
+        </div>
+        <div id="choice-fb"></div>
+      `;
+    }
+
+    function answerChoiceMission(mKey, optIdx) {
+      const mData = choiceMissions[mKey];
+      const st = appState.missions[mKey];
+      const item = mData.items[st.idx];
+      const fb = document.getElementById('choice-fb');
+
+      if (item.opts[optIdx].ok) {
+        playTone('ok');
+        if (!st.tried) st.firstTry++;
+        st.answered = true;
+        recordSuccess(15);
+        fb.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-400 text-emerald-900 dark:text-emerald-200 animate-pop">
+            <div class="font-bold mb-1">🎉 Esatto! +15 XP</div>
+            <p class="text-sm">${item.exp}</p>
+            <button onclick="nextChoiceMission(${mKey})" class="mt-3 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">
+              ${st.idx < mData.items.length - 1 ? 'Prossimo →' : 'Completa Missione 🏆'}
+            </button>
+          </div>
+        `;
+      } else {
+        playTone('err');
+        st.tried = true;
+        recordMistake();
+        fb.innerHTML = `<div class="p-3.5 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-400 text-rose-900 dark:text-rose-200 text-sm animate-pop">🤔 Riprova! Clicca <strong>💡 Aiuto</strong> per un suggerimento.</div>`;
+      }
+    }
+
+    function nextChoiceMission(mKey) {
+      const mData = choiceMissions[mKey];
+      const st = appState.missions[mKey];
+      st.idx++;
+      st.tried = false;
+      st.answered = false;
+      if (st.idx >= mData.items.length) {
+        st.completed = true;
+        playTone('win');
+        updateGlobalProgress();
+        renderMissionSelector();
+      }
+      renderActiveMission();
+    }
+
+    function renderM5(ws) {
+      const st = appState.missions[4];
+      if (st.completed) {
+        ws.innerHTML = missionDoneHTML(4, 'Hai completato tutte e 6 le espressioni passo dopo passo!', `${st.perfect} / 6 senza errori`);
+        return;
+      }
+      const ex = m5Data[st.idx];
+      if (st.stepIdx >= ex.steps.length) {
+        ws.innerHTML = `
+          <div class="text-center py-6 animate-pop">
+            <div class="text-5xl mb-3">🧩</div>
+            <h3 class="text-2xl font-extrabold mb-2">${ex.title} Completata!</h3>
+            <div class="inline-block px-6 py-3 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 border-2 border-emerald-400 text-2xl font-extrabold text-emerald-800 dark:text-emerald-300 my-3">
+              Risultato = ${ex.finalRes}
+            </div>
+            <div class="mt-4">
+              <button onclick="nextM5()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">
+                ${st.idx < m5Data.length - 1 ? 'Prossima Espressione →' : 'Completa Missione 🏆'}
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const step = ex.steps[st.stepIdx];
+      ws.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+            Missione 5 • ${ex.title} (${st.idx + 1}/6) • Passo ${st.stepIdx + 1}/${ex.steps.length}
+          </span>
+          <button onclick="showHintBox('${step.hint.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+        </div>
+
+        <div class="flex gap-1.5 mb-5">
+          ${ex.steps.map((_, i) => `<div class="h-2 flex-1 rounded-full ${i < st.stepIdx ? 'bg-emerald-500' : i === st.stepIdx ? 'bg-amber-400' : 'bg-slate-200 dark:bg-slate-800'}"></div>`).join('')}
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900 text-white border-2 border-slate-700 text-center text-lg sm:text-xl font-bold overflow-x-auto mb-5">
+          <div class="inline-flex items-center flex-wrap justify-center gap-1">${step.expr}</div>
+        </div>
+
+        <p class="font-bold text-base mb-4">${step.prompt}</p>
+        <div id="mission-hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-sm text-amber-900 dark:text-amber-200"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          ${step.opts.map((o, i) => `
+            <button onclick="answerM5(${i})" class="py-4 px-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 font-bold text-lg transition active:scale-95 cursor-pointer flex items-center justify-center">
+              ${o.h}
+            </button>
+          `).join('')}
+        </div>
+        <div id="m5-fb"></div>
+      `;
+    }
+
+    function answerM5(optIdx) {
+      const st = appState.missions[4];
+      const ex = m5Data[st.idx];
+      const step = ex.steps[st.stepIdx];
+      if (step.opts[optIdx].ok) {
+        playTone('ok');
+        recordSuccess(12);
+        st.stepIdx++;
+        if (st.stepIdx >= ex.steps.length) {
+          recordSuccess(15);
+          if (st.mistakes === 0) st.perfect++;
+        }
+        renderActiveMission();
+      } else {
+        playTone('err');
+        st.mistakes++;
+        recordMistake();
+        document.getElementById('m5-fb').innerHTML = `<div class="p-3.5 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-400 text-rose-900 dark:text-rose-200 text-sm animate-pop">🤔 Riprova! Aiuto: ${step.hint}</div>`;
+      }
+    }
+
+    function nextM5() {
+      const st = appState.missions[4];
+      st.idx++;
+      st.stepIdx = 0;
+      st.mistakes = 0;
+      if (st.idx >= m5Data.length) { st.completed = true; playTone('win'); updateGlobalProgress(); renderMissionSelector(); }
+      renderActiveMission();
+    }
+
+    function renderM6(ws) {
+      const st = appState.missions[5];
+      if (st.completed) {
+        ws.innerHTML = missionDoneHTML(5, 'Hai risolto tutti e 7 i problemi con il calcolo letterale!', `${st.perfect} / 7 senza errori`);
+        return;
+      }
+      const prob = m6Data[st.idx];
+      const step = prob.steps[st.stepIdx];
+
+      ws.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+            Missione 6 • ${prob.title} (${st.idx + 1}/7)
+          </span>
+          <button onclick="showHintBox('${step.hint.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold cursor-pointer">💡 Aiuto</button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 items-center p-5 rounded-2xl bg-indigo-50/75 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 mb-5">
+          <div class="md:col-span-2 text-sm sm:text-base font-medium">${prob.text}</div>
+          <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-200/60 dark:border-slate-800">${prob.svg}</div>
+        </div>
+
+        <p class="font-bold text-base mb-4">${step.prompt}</p>
+        <div id="mission-hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-sm text-amber-900 dark:text-amber-200"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          ${step.opts.map((o, i) => `
+            <button onclick="answerM6(${i})" class="py-4 px-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 font-bold text-base sm:text-lg transition active:scale-95 cursor-pointer flex items-center justify-center text-center">
+              ${o.h}
+            </button>
+          `).join('')}
+        </div>
+        <div id="m6-fb"></div>
+      `;
+    }
+
+    function answerM6(optIdx) {
+      const st = appState.missions[5];
+      const prob = m6Data[st.idx];
+      const step = prob.steps[st.stepIdx];
+      if (step.opts[optIdx].ok) {
+        playTone('ok');
+        recordSuccess(15);
+        st.stepIdx++;
+        if (st.stepIdx >= prob.steps.length) {
+          if (st.mistakes === 0) st.perfect++;
+          st.idx++;
+          st.stepIdx = 0;
+          st.mistakes = 0;
+          if (st.idx >= m6Data.length) { st.completed = true; playTone('win'); updateGlobalProgress(); renderMissionSelector(); }
+        }
+        renderActiveMission();
+      } else {
+        playTone('err');
+        st.mistakes++;
+        recordMistake();
+        document.getElementById('m6-fb').innerHTML = `<div class="p-3.5 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-400 text-rose-900 dark:text-rose-200 text-sm animate-pop">🤔 Riprova! Aiuto: ${step.hint}</div>`;
+      }
+    }
+
+    function missionDoneHTML(missionIdx, desc, statText) {
+      const nextIdx = missionIdx < 5 ? missionIdx + 1 : null;
+      return `
+        <div class="text-center py-8 animate-pop">
+          <div class="text-6xl mb-3">🏆</div>
+          <h3 class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-2">Missione ${missionIdx + 1} Completata!</h3>
+          <p class="text-slate-600 dark:text-slate-300 mb-3">${desc}</p>
+          <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold text-sm mb-6">${statText}</div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="retryMission(${missionIdx})" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-sm cursor-pointer">🔄 Rifai</button>
+            ${nextIdx !== null
+              ? `<button onclick="selectMission(${nextIdx})" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md cursor-pointer">Vai alla Missione ${nextIdx + 1} →</button>`
+              : `<button onclick="switchMainTab('report')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md cursor-pointer">📊 Vedi i tuoi Progressi →</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function retryMission(idx) {
+      const m = appState.missions[idx];
+      m.idx = 0;
+      m.completed = false;
+      if (idx < 4) { m.firstTry = 0; m.tried = false; m.answered = false; }
+      else { m.stepIdx = 0; m.mistakes = 0; m.perfect = 0; }
+      shuffleMissionOptions(idx);
+      updateGlobalProgress();
+      renderMissionSelector();
+      renderActiveMission();
+    }
+
+    // ================================================================
+    // 5. SEZIONE 3: I MIEI PROGRESSI & BADGE
+    // ================================================================
+    function getMissionPct(idx) {
+      const m = appState.missions[idx];
+      if (!m.completed) return 0;
+      if (idx < 4) return Math.round((m.firstTry / m.total) * 100);
+      return Math.round((m.perfect / m.total) * 100);
+    }
+
+    function renderReport() {
+      const el = document.getElementById('report-content');
+      const doneCount = Object.values(appState.missions).filter(m => m.completed).length;
+
+      const badges = [
+        { name: 'Esploratore di Monomi', icon: '🔎', unlocked: appState.missions[0].completed, desc: 'Completa Missione 1' },
+        { name: 'Sommatore Preciso', icon: '➕', unlocked: appState.missions[1].completed, desc: 'Completa Missione 2' },
+        { name: 'Maestro di ×, Potenze & :', icon: '⚡', unlocked: appState.missions[2].completed, desc: 'Completa Missione 3' },
+        { name: 'Cacciatore MCD & mcm', icon: '🧲', unlocked: appState.missions[3].completed, desc: 'Completa Missione 4' },
+        { name: 'Espressionista Step', icon: '🧩', unlocked: appState.missions[4].completed, desc: 'Completa Missione 5' },
+        { name: 'Modellizzatore Algebrico', icon: '🧠', unlocked: appState.missions[5].completed, desc: 'Completa Missione 6' }
+      ];
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Dashboard Personale</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">I miei progressi sui Monomi</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Missioni completate: <strong>${doneCount} su 6</strong></p>
+          </div>
+          <div class="flex gap-3">
+            <div class="px-4 py-3 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 text-center">
+              <div class="text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300">XP Totali</div>
+              <div class="text-xl font-extrabold text-amber-700 dark:text-amber-300">⭐ ${appState.xp}</div>
+            </div>
+            <div class="px-4 py-3 rounded-2xl bg-orange-100 dark:bg-orange-500/15 border border-orange-300 dark:border-orange-500/30 text-center">
+              <div class="text-[10px] font-bold uppercase text-orange-800 dark:text-orange-300">Streak Max</div>
+              <div class="text-xl font-extrabold text-orange-700 dark:text-orange-300">🔥 ${appState.bestStreak}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">🏅 Badge Sbloccati</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            ${badges.map(b => `
+              <div class="p-3 rounded-2xl border text-center transition ${
+                b.unlocked
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 opacity-45 grayscale'
+              }">
+                <div class="text-3xl mb-1">${b.icon}</div>
+                <div class="font-bold text-xs leading-tight">${b.name}</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${b.unlocked ? 'Sbloccato!' : b.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-3 my-6">
+          ${Object.entries(appState.missions).map(([k, m]) => {
+            const idx = Number(k);
+            const pct = getMissionPct(idx);
+            const needsReview = m.completed && pct < 75;
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-[210px]">
+                  <span class="text-2xl">${m.icon}</span>
+                  <div>
+                    <div class="font-bold text-sm sm:text-base">Missione ${idx + 1}: ${m.name}</div>
+                    <div class="text-xs ${m.completed ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500'}">
+                      ${m.completed ? '✓ Completata' : 'In attesa'}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 flex-1 max-w-xs">
+                  <div class="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full ${m.completed ? (needsReview ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-400'} rounded-full" style="width: ${m.completed ? Math.max(pct, 12) : 0}%"></div>
+                  </div>
+                  <span class="text-sm font-bold w-12 text-right">${m.completed ? pct + '%' : '—'}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${needsReview ? `
+                    <button onclick="switchMainTab('teoria'); switchTheoryCard(${idx});" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold text-xs cursor-pointer">
+                      📖 Ripassa Teoria
+                    </button>
+                  ` : ''}
+                  <button onclick="switchMainTab('palestra'); selectMission(${idx});" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-xs cursor-pointer">
+                    ${m.completed ? 'Rifai' : 'Inizia →'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">La percentuale misura gli esercizi risolti senza errori.</p>
+          ${!appState.confirmReset ? `
+            <button onclick="appState.confirmReset = true; renderReport();" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold text-sm cursor-pointer">
+              🔄 Ricomincia allenamento
+            </button>
+          ` : `
+            <div class="flex items-center gap-2 animate-pop">
+              <span class="text-xs font-bold text-rose-500">Azzerare tutto?</span>
+              <button onclick="resetAll()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs cursor-pointer">Sì, azzera</button>
+              <button onclick="appState.confirmReset = false; renderReport();" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs cursor-pointer">Annulla</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function resetAll() {
+      appState.xp = 0;
+      appState.streak = 0;
+      appState.bestStreak = 0;
+      appState.confirmReset = false;
+      document.getElementById('xp-display').textContent = '0';
+      document.getElementById('streak-display').textContent = '0';
+      shuffleMissionOptions();
+      for (let i = 0; i < 6; i++) retryMission(i);
+      renderReport();
+    }
+
+    // ================================================================
+    // 6. AVVIO
+    // ================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      shuffleMissionOptions();
+      updateGlobalProgress();
+      switchMainTab('teoria');
+    });
+  </script>
+
+  <!-- FOOTER CREDITI -->
+  <footer class="bg-slate-800 text-slate-300 text-center py-4 text-xs border-t border-slate-700 mt-12">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p class="font-medium">
+        Based on an idea by <strong class="text-white">Nicola Cavani</strong>
+        <span class="bg-indigo-900/80 text-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-700/60 ml-1">v3.0.0</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
